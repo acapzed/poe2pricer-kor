@@ -13,7 +13,7 @@ public static class TooltipResolver
         Catalog catalog,
         ItemMatch? controllerSelected = null,
         (int X, int Y)? pointer = null,
-        string language = GameLanguage.English
+        string language = GameLanguage.Default
     )
     {
         if (titles.Count == 0)

@@ -13,6 +13,9 @@
     <!-- CompositionOverlay calls Direct3D and DirectComposition through their vtables (function pointers). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <ItemGroup Condition="'$(KoreanOnly)' == 'true'">
+    <Compile Remove="TextRecognition.cs;Updates.cs" />
+  </ItemGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
@@ -27,12 +30,14 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="../../data/ui/**" LinkBase="data/ui" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../data/rumours/**" LinkBase="data/rumours" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../data/ui/**" LinkBase="data/ui" CopyToOutputDirectory="PreserveNewest" Condition="'$(KoreanOnly)' != 'true'" />
+    <None Include="../../data/ui/**" Exclude="../../data/ui/rumour-frame-*.png" LinkBase="data/ui" CopyToOutputDirectory="PreserveNewest" Condition="'$(KoreanOnly)' == 'true'" />
+    <None Include="../../data/rumours/**" LinkBase="data/rumours" CopyToOutputDirectory="PreserveNewest" Condition="'$(KoreanOnly)' != 'true'" />
     <!-- The runes of Expedition remnants: names, effects and pictures (RuneBook). -->
     <None Include="../../data/runes/**" LinkBase="data/runes" CopyToOutputDirectory="PreserveNewest" />
     <!-- The guide "Help" opens, with its pictures. -->
-    <None Include="../../data/guide/**" LinkBase="data/guide" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../data/guide/**" Exclude="../../data/guide/README.ko.html" LinkBase="data/guide" CopyToOutputDirectory="PreserveNewest" Condition="'$(KoreanOnly)' != 'true'" />
+    <None Include="../../data/guide/README.ko.html" Link="data/guide/README.html" CopyToOutputDirectory="PreserveNewest" Condition="'$(KoreanOnly)' == 'true'" />
     <!-- Recognition data (catalog, item pictures, recognition model), read from data/catalog
          beside the program (Settings.ShippedDataPath). -->
     <None Include="../../data/catalog/**" LinkBase="data/catalog" CopyToOutputDirectory="PreserveNewest" />

@@ -31,7 +31,8 @@
        24
       ]
      ],
-     "trade": "explicit.stat_1890519597"
+     "trade": "explicit.stat_1890519597",
+     "ko": "몬스터 피해 #% 증가"
     }
    ]
   },
@@ -65,7 +66,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_95249895"
+     "trade": "explicit.stat_95249895",
+     "ko": "몬스터의 생명력 #% 증폭"
     }
    ]
   },
@@ -99,7 +101,8 @@
        16
       ]
      ],
-     "trade": "explicit.stat_1898978455"
+     "trade": "explicit.stat_1898978455",
+     "ko": "몬스터 피해가 #%의 원소 저항 관통"
     }
    ]
   },
@@ -133,7 +136,8 @@
        45
       ]
      ],
-     "trade": "explicit.stat_1879340377"
+     "trade": "explicit.stat_1879340377",
+     "ko": "몬스터가 준 물리 피해의 #%와 동일한 방어구 파괴"
     }
    ]
   },
@@ -167,7 +171,8 @@
        24
       ]
      ],
-     "trade": "explicit.stat_2200661314"
+     "trade": "explicit.stat_2200661314",
+     "ko": "몬스터가 피해의 #%를 추가 카오스 피해로 줌"
     }
    ]
   },
@@ -201,7 +206,8 @@
        24
       ]
      ],
-     "trade": "explicit.stat_211727"
+     "trade": "explicit.stat_211727",
+     "ko": "몬스터가 피해의 #%를 추가 냉기 피해로 줌"
     }
    ]
   },
@@ -235,7 +241,8 @@
        24
       ]
      ],
-     "trade": "explicit.stat_92381065"
+     "trade": "explicit.stat_92381065",
+     "ko": "몬스터가 피해의 #%를 추가 화염 피해로 줌"
     }
    ]
   },
@@ -269,7 +276,8 @@
        24
       ]
      ],
-     "trade": "explicit.stat_512071314"
+     "trade": "explicit.stat_512071314",
+     "ko": "몬스터가 피해의 #%를 추가 번개 피해로 줌"
     }
    ]
   },
@@ -303,7 +311,8 @@
        25
       ]
      ],
-     "trade": "explicit.stat_2506820610"
+     "trade": "explicit.stat_2506820610",
+     "ko": "몬스터가 명중 시 #%의 확률로 출혈 유발"
     }
    ]
   },
@@ -337,7 +346,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_95221307"
+     "trade": "explicit.stat_95221307",
+     "ko": "몬스터가 명중 시 #%의 확률로 중독 유발"
     }
    ]
   },
@@ -371,7 +381,8 @@
        50
       ]
      ],
-     "trade": "explicit.stat_1588049749"
+     "trade": "explicit.stat_1588049749",
+     "ko": "몬스터의 정확도 #% 증가"
     }
    ]
   },
@@ -397,7 +408,8 @@
        15
       ]
      ],
-     "trade": "explicit.stat_3909654181"
+     "trade": "explicit.stat_3909654181",
+     "ko": "몬스터의 공격, 시전 및 이동 속도 #% 증가"
     }
    ]
   },
@@ -431,7 +443,8 @@
        300
       ]
      ],
-     "trade": "explicit.stat_2753083623"
+     "trade": "explicit.stat_2753083623",
+     "ko": "몬스터의 치명타 명중 확률 #% 증가"
     },
     {
      "text": "Monsters have +#% Critical Damage Bonus",
@@ -457,7 +470,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_57326096"
+     "trade": "explicit.stat_57326096",
+     "ko": "몬스터의 치명타 피해 보너스 #%"
     }
    ]
   },
@@ -491,7 +505,8 @@
        110
       ]
      ],
-     "trade": "explicit.stat_115425161"
+     "trade": "explicit.stat_115425161",
+     "ko": "몬스터의 기절 축적 #% 증가"
     }
    ]
   },
@@ -525,7 +540,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_3796523155"
+     "trade": "explicit.stat_3796523155",
+     "ko": "몬스터에게 적용되는 저주 효과 #% 감폭"
     }
    ]
   },
@@ -559,7 +575,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_1054098949"
+     "trade": "explicit.stat_1054098949",
+     "ko": "몬스터의 원소 저항 +#%"
     }
    ]
   },
@@ -593,7 +610,8 @@
        4
       ]
      ],
-     "trade": "explicit.stat_3376488707"
+     "trade": "explicit.stat_3376488707",
+     "ko": "플레이어 저항 최대치 -#%"
     }
    ]
   },
@@ -607,7 +625,8 @@
      "text": "Area has patches of Chilled Ground",
      "de": "Gebiet hat stellenweise unterkühlenden Boden",
      "stat": "map_ground_ice_base_magnitude",
-     "trade": "explicit.stat_349586058"
+     "trade": "explicit.stat_349586058",
+     "ko": "지역에 얼음 지대 존재"
     }
    ]
   },
@@ -621,7 +640,8 @@
      "text": "Area has patches of Ignited Ground",
      "de": "Gebiet hat stellenweise entzündeten Boden",
      "stat": "map_base_ground_fire_damage_to_deal_per_10_seconds",
-     "trade": "explicit.stat_133340941"
+     "trade": "explicit.stat_133340941",
+     "ko": "지역에 점화 지대 존재"
     }
    ]
   },
@@ -635,7 +655,8 @@
      "text": "Area has patches of Shocked Ground",
      "de": "Gebiet hat stellenweise schockenden Boden",
      "stat": "map_ground_lightning",
-     "trade": "explicit.stat_3477720557"
+     "trade": "explicit.stat_3477720557",
+     "ko": "지역에 감전 지대 존재"
     }
    ]
   },
@@ -669,7 +690,8 @@
        130
       ]
      ],
-     "trade": "explicit.stat_3877264671"
+     "trade": "explicit.stat_3877264671",
+     "ko": "몬스터의 원소 상태 이상 적용 #% 증가"
     }
    ]
   },
@@ -683,7 +705,8 @@
      "text": "Monsters are Armoured",
      "de": "Monster haben Rüstung",
      "stat": "map_monsters_additional_strength_ratio_%_for_armour",
-     "trade": "explicit.stat_2539290279"
+     "trade": "explicit.stat_2539290279",
+     "ko": "몬스터가 장갑을 두른 몬스터"
     }
    ]
   },
@@ -697,7 +720,8 @@
      "text": "Monsters are Evasive",
      "de": "Monster sind ausweichend",
      "stat": "map_monsters_additional_dexterity_ratio_%_for_evasion",
-     "trade": "explicit.stat_2570249991"
+     "trade": "explicit.stat_2570249991",
+     "ko": "몬스터가 회피하는 몬스터"
     }
    ]
   },
@@ -719,7 +743,8 @@
        25
       ]
      ],
-     "trade": "explicit.stat_2887760183"
+     "trade": "explicit.stat_2887760183",
+     "ko": "몬스터가 최대 생명력의 #%를 추가 에너지 보호막 최대치로 획득"
     }
    ]
   },
@@ -753,7 +778,8 @@
        79
       ]
      ],
-     "trade": "explicit.stat_4101943684"
+     "trade": "explicit.stat_4101943684",
+     "ko": "몬스터의 기절 한계치 #% 증가"
     },
     {
      "text": "Monsters have #% increased Ailment Threshold",
@@ -779,7 +805,8 @@
        79
       ]
      ],
-     "trade": "explicit.stat_1994551050"
+     "trade": "explicit.stat_1994551050",
+     "ko": "몬스터의 상태 이상 한계치 #% 증가"
     }
    ]
   },
@@ -813,7 +840,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_337935900"
+     "trade": "explicit.stat_337935900",
+     "ko": "몬스터가 치명타 명중으로 받는 추가 피해 #% 감소"
     }
    ]
   },
@@ -827,7 +855,8 @@
      "text": "Players are periodically Cursed with Elemental Weakness",
      "de": "Spieler werden periodisch verflucht mit Elementarempfindlichkeit",
      "stat": "map_elemental_weakness_curse_zones",
-     "trade": "explicit.stat_554690751"
+     "trade": "explicit.stat_554690751",
+     "ko": "지역이 원소 약화 저주에 걸림"
     }
    ]
   },
@@ -841,7 +870,8 @@
      "text": "Players are periodically Cursed with Enfeeble",
      "de": "Spieler werden periodisch verflucht mit Schwächen",
      "stat": "map_enfeeble_curse_zones",
-     "trade": "explicit.stat_2029171424"
+     "trade": "explicit.stat_2029171424",
+     "ko": "지역이 쇠약화 저주에 걸림"
     }
    ]
   },
@@ -855,7 +885,8 @@
      "text": "Players are periodically Cursed with Temporal Chains",
      "de": "Spieler werden periodisch verflucht mit Fesseln der Zeit",
      "stat": "map_temporal_chains_curse_zones",
-     "trade": "explicit.stat_1629357380"
+     "trade": "explicit.stat_1629357380",
+     "ko": "지역이 시간의 사슬 저주에 걸림"
     }
    ]
   },
@@ -889,7 +920,8 @@
        24
       ]
      ],
-     "trade": "explicit.stat_2549889921"
+     "trade": "explicit.stat_2549889921",
+     "ko": "플레이어의 플라스크 충전량 #% 감소"
     }
    ]
   },
@@ -924,7 +956,9 @@
       ]
      ],
      "tradeNegated": true,
-     "trade": "explicit.stat_941368244"
+     "trade": "explicit.stat_941368244",
+     "koSignedAlias": "플레이어의 재사용 대기시간 회복 속도 -#% 증폭",
+     "ko": "플레이어의 재사용 대기시간 회복 속도 #% 감폭"
     }
    ]
   },
@@ -958,9 +992,11 @@
        29
       ]
      ],
-     "trade": "explicit.stat_4181072906"
+     "trade": "explicit.stat_4181072906",
+     "ko": "플레이어의 생명력 및 에너지 보호막 회복 속도 #% 감폭"
     }
    ]
   }
- ]
+ ],
+ "koreanSource": "Official global/Kakao trade2/data/stats (same stat IDs); static trade2/data/items tablet base names"
 }

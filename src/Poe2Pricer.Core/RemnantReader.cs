@@ -98,23 +98,27 @@ public sealed partial class RemnantReader : IDisposable
     // A reward is the line that ends at the list's right edge: the game writes the name
     // right-aligned, the rune symbols stand on the left and read as noise ("ezeü"). Most rewards
     // are "Nx Name"; some stand without a count ("Unique Belt").
-    public async Task<RemnantRow[]> ReadAsync(Mat bgr, RemnantWindow window)
+    public async Task<RemnantRow[]> ReadAsync(Mat bgr, RemnantWindow window, string language = GameLanguage.Default)
     {
-        var lines = await ocr.ReadRegionAsync(bgr, window.List.Rect());
+        // Recognition language is the only locale-specific part of this reader.
+        var lines = await ocr.ReadRegionAsync(bgr, window.List.Rect(), language: language);
         var rows = new List<RemnantRow>();
         foreach (var (text, y, _, right) in lines)
         {
-            if (right < window.List.Right - Tune.RightAligned)
+            if (right < window.List.Right - Tune.RightAligned || ParseReward(text) is not { } reward)
                 continue;
-            var m = RowPattern().Match(text);
-            var digits = new string(m.Groups[1].Value.Select(Digit).ToArray());
-            var picture = RowPicture.Of(bgr, window.List, y);
-            if (m.Success && int.TryParse(digits, out int count) && count > 0)
-                rows.Add(new(count, m.Groups[2].Value.Trim(), y, picture));
-            else if (text.Count(char.IsLetter) >= 3)
-                rows.Add(new(1, text.Trim(), y, picture));
+            rows.Add(new(reward.Count, reward.Name, y, RowPicture.Of(bgr, window.List, y)));
         }
         return rows.OrderBy(r => r.CenterY).ToArray();
+    }
+
+    internal static (int Count, string Name)? ParseReward(string text)
+    {
+        var match = RowPattern().Match(text);
+        var digits = new string(match.Groups[1].Value.Select(Digit).ToArray());
+        if (match.Success && int.TryParse(digits, out int count) && count > 0)
+            return (count, match.Groups[2].Value.Trim());
+        return text.Count(char.IsLetter) >= 3 ? (1, text.Trim()) : null;
     }
 
     private static char Digit(char read) =>

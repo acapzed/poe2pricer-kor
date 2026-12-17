@@ -16,7 +16,9 @@ public sealed class Pipeline : IDisposable
     public TitleReader Titles { get; }
     public NumberGlyphs Glyphs { get; }
     public RemnantReader Remnants { get; }
+#if !KOREAN_ONLY
     public RumourReader Rumours { get; }
+#endif
     public StashTabReader Stash { get; }
     // The inventory panel: a waystone or tablet is priced only while it is on screen.
     public InventoryPanel Inventory { get; }
@@ -43,7 +45,9 @@ public sealed class Pipeline : IDisposable
         Titles = new TitleReader();
         Glyphs = new NumberGlyphs(uiDirectory);
         Remnants = new RemnantReader(uiDirectory, Titles);
+#if !KOREAN_ONLY
         Rumours = new RumourReader(uiDirectory, Titles, rumourShapes);
+#endif
         Stash = new StashTabReader(uiDirectory);
         Inventory = new InventoryPanel(uiDirectory);
         Runes = new Runes.RuneBook(Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(uiDirectory)) ?? uiDirectory, "runes"));
@@ -88,7 +92,9 @@ public sealed class Pipeline : IDisposable
         Selection.Dispose();
         Glyphs.Dispose();
         Remnants.Dispose();
+#if !KOREAN_ONLY
         Rumours.Dispose();
+#endif
         Inventory.Dispose();
         Runes.Dispose();
         Icons.Dispose();

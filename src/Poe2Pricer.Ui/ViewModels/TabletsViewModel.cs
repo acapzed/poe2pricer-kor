@@ -95,7 +95,7 @@ public sealed class TabletsViewModel : ProfileTabViewModel<TabletProfile, Tablet
     protected override void ClientWorded()
     {
         foreach (var choice in Kinds)
-            choice.Shown = GameLanguage == Core.GameLanguage.German ? TabletMods.KindNamed(choice.Name)?.De : null;
+            choice.Shown = KindShown(TabletMods.KindNamed(choice.Name));
         // In the order of the names shown: German names in English order looked unsorted.
         Kinds = Kinds.OrderBy(k => k.Shown ?? k.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
         OnPropertyChanged(nameof(Kinds));
@@ -104,7 +104,14 @@ public sealed class TabletsViewModel : ProfileTabViewModel<TabletProfile, Tablet
 
     protected override string BuildSearch(TabletProfile profile) => TabletSearch.Build(profile, GameLanguage);
 
-    protected override string SavedMessage() => Texts.Get("TabletProfileSaved", selectedKind);
+    private string? KindShown(TabletKind? kind) => GameLanguage switch
+    {
+        Core.GameLanguage.German => kind?.De,
+        Core.GameLanguage.Korean => kind?.Ko,
+        _ => null,
+    };
+
+    protected override string SavedMessage() => Texts.Get("TabletProfileSaved", KindShown(Kind) ?? selectedKind);
 
     // Four rows a group at most: a tablet carries four mods. Groups as many as wanted (an "or"
     // group of four and a "not" group beside it make sense together).

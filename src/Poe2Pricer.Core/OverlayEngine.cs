@@ -104,7 +104,7 @@ public sealed class OverlayEngine : IDisposable
     // The mouse as the last picture saw it, and the game's language: for the tile of the rune
     // chain under the mouse and its caption.
     private (int X, int Y)? pointer;
-    private string language = GameLanguage.English;
+    private string language = GameLanguage.Default;
     private (Box Panel, RumourLine[] Lines, IslandSummary? Island)? lastRumours;
     private Picture? lastPicture;
     private Box? lastScreen;

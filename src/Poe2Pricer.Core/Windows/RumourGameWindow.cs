@@ -11,14 +11,16 @@ public sealed class RumourGameWindow(Pipeline pipeline) : IGameWindow
 
     public WindowProfile Profile { get; } = new("Rumours", AutoSwitch.Rumours);
 
-    public bool IsThere(GameCapture.Frame frame) => Pipeline.Rumours.Locate(frame.Image, popup: frame.Popup) is not null;
+    public bool IsThere(GameCapture.Frame frame) =>
+        GameLanguage.SupportsDetailedPanels(frame.Language) && Pipeline.Rumours.Locate(frame.Image, popup: frame.Popup) is not null;
 
     // The islands seen since the start, with their rumours (IslandBook).
     public IslandBook Islands { get; } = new();
 
     public async Task<IOpenWindow?> LookAsync(GameCapture.Frame frame, LookContext context)
     {
-        if (Pipeline.Rumours.Locate(frame.Image, popup: frame.Popup) is not { } panel)
+        if (!GameLanguage.SupportsDetailedPanels(frame.Language) ||
+            Pipeline.Rumours.Locate(frame.Image, popup: frame.Popup) is not { } panel)
             return null;
         var lines = await Pipeline.Rumours.ReadAsync(frame.Image, panel, context.Rumours, frame.Popup, frame.Language);
         var island = Place(frame.Image, panel, lines, opened: true, previous: null, context, out bool tryAgain);
@@ -148,6 +150,11 @@ public sealed class RumourGameWindow(Pipeline pipeline) : IGameWindow
         // nothing is cleared or read. No title near its place: the panel is closed or stands at
         // another island — the ratings go at once, the follow looks where it is now. Other
         // lines: read again at once.
+        public Glance Glance(GameCapture.Frame frame, PriceBook? ready, LookContext context) =>
+            GameLanguage.SupportsDetailedPanels(frame.Language)
+                ? Glance(frame.Image, ready, context)
+                : new Glance.Gone("rumour panel disabled for this game language");
+
         public Glance Glance(Mat frame, PriceBook? ready, LookContext context)
         {
             if (Stale)
@@ -174,6 +181,8 @@ public sealed class RumourGameWindow(Pipeline pipeline) : IGameWindow
         // Panel moved (other island) or changed (other rumours) → read again.
         public async Task<IOpenWindow?> FollowAsync(GameCapture.Frame frame, LookContext context)
         {
+            if (!GameLanguage.SupportsDetailedPanels(frame.Language))
+                return null;
             var panel = Kind.Pipeline.Rumours.Locate(frame.Image, popup: frame.Popup);
             if (panel is null)
             {
@@ -219,12 +228,13 @@ public sealed class RumourGameWindow(Pipeline pipeline) : IGameWindow
             };
 
         public Task<Picture> LabelAsync(GameCapture.Frame frame, Task<PriceBook> prices, LookContext context) =>
-            Task.FromResult(
-                new Picture(
+            !GameLanguage.SupportsDetailedPanels(frame.Language)
+                ? Task.FromResult(new Picture(this, [], null, "", "", new { Window = "rumour", Disabled = true }))
+                : Task.FromResult(new Picture(
                     this,
                     [],
                     Resting ? (Panel.Panel, Lines, Island?.Summary(Lines.Select(l => l.Entry?.Name).OfType<string>(), context.Rumours)) : null,
-                    Texts.Get("RumourStatus", string.Join(", ", Lines.Select(l => l.Entry is { } e ? $"{e.Name} {e.Shown}" : "?"))),
+                    Texts.Get("RumourStatus", string.Join(", ", Lines.Select(l => l.Entry is { } e ? $"{l.Name ?? e.Name} {e.Shown}" : "?"))),
                     $"Rumour window, {Lines.Length} rows, {Lines.Count(l => l.Entry is not null)} matched{(Resting ? "" : " (read; shown once the window is at rest)")}",
                     new
                     {

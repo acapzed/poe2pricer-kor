@@ -34,7 +34,8 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
 
     // Only whether a tooltip title bar stands on the frame: whether it is a waystone's or a
     // tablet's takes the OCR, which a look does and a check does not.
-    public bool IsThere(GameCapture.Frame frame) => Pipeline.WaystoneTooltips(frame.Image, frame.Popup).Length > 0;
+    public bool IsThere(GameCapture.Frame frame) =>
+        GameLanguage.SupportsDetailedPanels(frame.Language) && Pipeline.WaystoneTooltips(frame.Image, frame.Popup).Length > 0;
 
     // When a tooltip without the inventory panel was last said in the log, and how many came
     // since unsaid: at most one line a minute. Running past loot in a map brought a tooltip
@@ -69,6 +70,9 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
     // going does not hide anything.
     internal async Task<IOpenWindow?> LookAsync(GameCapture.Frame frame, LookContext context, bool hosted)
     {
+        // Gated before even searching the frame, including hosted stash and manual scans.
+        if (!GameLanguage.SupportsDetailedPanels(frame.Language))
+            return null;
         // Title bars not yet put aside as no waystone's or tablet's (Rejected: a ring in the
         // inventory costs one OCR, then nothing per scan).
         var boxes = Pipeline.WaystoneTooltips(frame.Image, frame.Popup).Where(b => !Rejected(frame.Image, b, frame.Popup)).ToArray();
@@ -99,11 +103,11 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
         }
         foreach (var box in boxes)
         {
-            var reading = await ReadAsync(frame.Image, box, frame.Popup);
+            var reading = await ReadAsync(frame.Image, box, frame.Popup, frame.Language);
             if (reading is null)
                 continue;
             context.Log($"{reading.What} tooltip at {box.X},{box.Y}: {reading.Title}, {reading.ModCount} mods" + (reading.Unidentified ? ", unidentified" : "") + (reading.UnreadCount > 0 ? $", {reading.UnreadCount} lines unread" : "") + (hosted ? ", with the stash" : inventory is null ? ", no inventory panel" : ""));
-            return new Open(this, box, reading, frame.Popup, null, Look: TitleLook(frame.Image, box, frame.Popup), Inventory: inventory, Hosted: hosted);
+            return new Open(this, box, reading, frame.Popup, null, Look: TitleLook(frame.Image, box, frame.Popup), Inventory: inventory, Hosted: hosted, Language: frame.Language);
         }
         return null;
     }
@@ -162,8 +166,10 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
             return rejected.TryGetValue((box.X, box.Y, width), out double seen) && seen == look;
     }
 
-    internal async Task<Reading?> ReadAsync(Mat bgr, Box box, double popup)
+    internal async Task<Reading?> ReadAsync(Mat bgr, Box box, double popup, string language)
     {
+        if (!GameLanguage.SupportsDetailedPanels(language))
+            return null;
         int width = Math.Min(box.Width, Px(Tune.MaxWidth, popup));
         var titleArea = new Rect(box.X, box.Y, width, Px(Tuning.Titles.TwoLines, popup)).Intersect(new Rect(0, 0, bgr.Width, bgr.Height));
         if (titleArea.Width <= 0 || titleArea.Height <= 0)
@@ -241,6 +247,34 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
     // in the gap the number must lie in (NumberGlyphs): the first line of any reading that
     // names the mod gives the word boxes; the mod's text in the line's language says where
     // the number stands. A value the glyphs cannot vouch for (shape, roll, size) stays unread.
+    private async Task<Reading?> ReadKoreanAsync(Mat bgr, Box box, double popup)
+    {
+        const string language = GameLanguage.Korean;
+        int width = Math.Min(box.Width, Px(Tune.MaxWidth, popup));
+        var titleBox = new Rect(box.X, box.Y, width, Px(Tuning.Titles.TwoLines, popup));
+        var names = Lines(await Pipeline.Titles.ReadLinesAsync(bgr, titleBox, language: language));
+        bool waystone = names.Any(KoreanTooltip.IsWaystoneTitle) || KoreanTooltip.IsWaystoneTitle(string.Join(" ", names));
+        bool tablet = names.Any(n => KoreanTooltip.TabletTitle(n) is not null) || KoreanTooltip.TabletTitle(string.Join(" ", names)) is not null;
+        if (waystone == tablet)
+            return null;
+        var body = new Rect(box.X, box.Y, width, Px(Tune.BodyHeight, popup));
+        Reading? best = null;
+        foreach (var prep in new[] { TextPrep.Binarised, TextPrep.Plain, TextPrep.Undimmed })
+        {
+            var rows = Lines(await Pipeline.Titles.ReadLinesAsync(bgr, body, prep: prep, language: language));
+            Reading? parsed = waystone
+                ? KoreanTooltip.Waystone(rows) is { } ws ? new(ws, null) : null
+                : KoreanTooltip.Tablet(rows) is { } ts ? new(null, ts) : null;
+            if (parsed is null)
+                continue;
+            // A second complete but contradictory read is not resolved by guessing.
+            if (best is not null && (!best.SameValues(parsed) || !best.SameItem(parsed)))
+                return null;
+            best = parsed;
+        }
+        return best;
+    }
+
     private (int Value, string Glyphs)? GlyphValue(Mat bgr, double popup, IEnumerable<OcrLine[]> readings, string text, string? de, int? max, Func<string, bool> names)
     {
         var line = readings.SelectMany(r => r).FirstOrDefault(l => names(l.Text));
@@ -325,14 +359,11 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
     public static IOpenWindow? Exact(IOpenWindow open)
     {
         if (open is ITooltipHost host)
-            return host.Tooltip is Open held ? host.WithTooltip(Exact(held)) : null;
-        if (open is not Open shown)
-            return null;
-        shown.Fetch?.Cancel.Cancel();
-        return shown with { Exact = true, Answer = null, Fetch = null, Priced = false };
+            return host.Tooltip is Open held && GameLanguage.SupportsDetailedPanels(held.Language) ? host.WithTooltip(MarkExact(held)) : null;
+        return open is Open shown && GameLanguage.SupportsDetailedPanels(shown.Language) ? MarkExact(shown) : null;
     }
 
-    private static Open Exact(Open shown)
+    private static Open MarkExact(Open shown)
     {
         shown.Fetch?.Cancel.Cancel();
         return shown with { Exact = true, Answer = null, Fetch = null, Priced = false };
@@ -340,7 +371,7 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
 
     // Answer: what the trade site said for this reading (null: not yet). Hosted: held by
     // another window (LookAsync hosted).
-    internal sealed record Open(TooltipGameWindow Kind, Box Tooltip, Reading Reading, double Popup, TradeAnswer? Answer, PriceFetch? Fetch = null, bool Priced = false, DateTimeOffset AskedAt = default, float[]? Look = null, bool Exact = false, InventoryWindow? Inventory = null, bool Hosted = false) : IOpenWindow
+    internal sealed record Open(TooltipGameWindow Kind, Box Tooltip, Reading Reading, double Popup, TradeAnswer? Answer, PriceFetch? Fetch = null, bool Priced = false, DateTimeOffset AskedAt = default, float[]? Look = null, bool Exact = false, InventoryWindow? Inventory = null, bool Hosted = false, string Language = GameLanguage.English) : IOpenWindow
     {
         // The window that held this tooltip closes: the question to the trade site goes with it.
         internal void Drop() => Fetch?.Cancel.Cancel();
@@ -366,8 +397,19 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
             }
         }
 
+        private Glance DisabledGlance()
+        {
+            Drop();
+            return new Glance.Gone("waystone/tablet tooltip disabled for this game language");
+        }
+
+        public Glance Glance(GameCapture.Frame frame, PriceBook? ready, LookContext context) =>
+            GameLanguage.SupportsDetailedPanels(frame.Language) ? Glance(frame.Image, ready, context) : DisabledGlance();
+
         public Glance Glance(Mat frame, PriceBook? ready, LookContext context)
         {
+            if (!GameLanguage.SupportsDetailedPanels(Language))
+                return DisabledGlance();
             double same = Look is null ? 1 : Same(Look, TitleLook(frame, Tooltip, Popup));
             if (same < Tune.GlanceMatch)
             {
@@ -390,6 +432,11 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
         // it was asked with: when they change, it goes and is asked anew.
         public async Task<IOpenWindow?> FollowAsync(GameCapture.Frame frame, LookContext context)
         {
+            if (!GameLanguage.SupportsDetailedPanels(frame.Language))
+            {
+                Drop();
+                return null;
+            }
             var boxes = Kind.Pipeline.WaystoneTooltips(frame.Image, frame.Popup);
             var box = boxes.FirstOrDefault(b => Math.Abs(b.X - Tooltip.X) <= Tune.GlanceSlack && Math.Abs(b.Y - Tooltip.Y) <= Tune.GlanceSlack);
             string hidden = Hosted ? "" : "hidden: ";
@@ -399,14 +446,14 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
                 context.Log($"{hidden}{Reading.What.ToLowerInvariant()} tooltip gone");
                 return null;
             }
-            var reading = await Kind.ReadAsync(frame.Image, box, frame.Popup);
+            var reading = await Kind.ReadAsync(frame.Image, box, frame.Popup, frame.Language);
             if (reading is null)
             {
                 Fetch?.Cancel.Cancel();
                 context.Log($"{hidden}{Reading.What.ToLowerInvariant()} tooltip no longer read");
                 return null;
             }
-            bool same = Reading.SameItem(reading);
+            bool same = Language == frame.Language && Reading.SameItem(reading);
             // Another item at the same place: the inventory panel is asked for as at the first
             // look — the loot tooltip can take the place of an item's tooltip just closed
             // (review 08.11.2026). Not when hosted: the panel is open with the host.
@@ -420,7 +467,7 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
             bool sameValues = same && merged.SameValues(Reading);
             if (!sameValues)
                 Fetch?.Cancel.Cancel();
-            return this with { Tooltip = box, Reading = merged, Popup = frame.Popup, Answer = sameValues ? Answer : null, Fetch = sameValues ? Fetch : null, Priced = sameValues && Priced, Look = TitleLook(frame.Image, box, frame.Popup), Exact = same && Exact };
+            return this with { Tooltip = box, Reading = merged, Popup = frame.Popup, Language = frame.Language, Answer = sameValues ? Answer : null, Fetch = sameValues ? Fetch : null, Priced = sameValues && Priced, Look = TitleLook(frame.Image, box, frame.Popup), Exact = same && Exact };
         }
 
         // A question finished and not cancelled: its answer stands. (A cancelled one returns
@@ -429,6 +476,14 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
 
         public async Task<Picture> LabelAsync(GameCapture.Frame frame, Task<PriceBook> prices, LookContext context)
         {
+            // A language change can race a pending follow/exact lookup. Discard any stale
+            // label and cancel an old question before waiting for prices or scheduling one.
+            if (!GameLanguage.SupportsDetailedPanels(frame.Language) || !GameLanguage.SupportsDetailedPanels(Language))
+            {
+                Drop();
+                return new Picture(this with { Fetch = null, Answer = null, Priced = false, Exact = false }, [], null, "", "",
+                    new { Window = "waystone/tablet", Disabled = true });
+            }
             // An answer that is in is taken here too, not only by the glance: the engine drops a
             // glance whose window a follow replaced meanwhile, and the glance has marked the
             // answer taken by then; "…" stood for good (review before 1.2.0).

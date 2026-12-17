@@ -8,7 +8,7 @@
         xmlns:views="clr-namespace:Poe2Pricer.Ui.Views"
         Title="poe2pricer"
         SizeToContent="WidthAndHeight" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
-        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        FontFamily="Segoe UI, Malgun Gothic" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <!-- The Windows title bar is gone, the window draws every part of itself.
        WindowChrome, not AllowsTransparency: moving, resizing, snapping and the shadow stay the
        system's. GlassFrameThickness 0,0,0,1 instead of 0 keeps the shadow. -->
@@ -54,6 +54,17 @@
                 <Rectangle Canvas.Top="4" Width="24" Height="4" Fill="#DD0000"/>
                 <Rectangle Canvas.Top="8" Width="24" Height="4" Fill="#FFCE00"/>
               </Canvas>
+              <Canvas x:Name="ko" Width="24" Height="12" ClipToBounds="True" Visibility="Collapsed">
+                <Rectangle Width="24" Height="12" Fill="White"/>
+                <Canvas Width="24" Height="12" RenderTransformOrigin="0.5,0.5">
+                  <Canvas.RenderTransform><RotateTransform Angle="35"/></Canvas.RenderTransform>
+                  <Path Fill="#CD2E3A" Data="M8,6 A4,4 0 0 1 16,6 L8,6 Z"/>
+                  <Path Fill="#0047A0" Data="M8,6 A4,4 0 0 0 16,6 L8,6 Z"/>
+                  <Path Fill="#CD2E3A" Data="M8,6 A2,2 0 0 0 12,6 L8,6 Z"/>
+                  <Path Fill="#0047A0" Data="M12,6 A2,2 0 0 1 16,6 L12,6 Z"/>
+                </Canvas>
+                <Path Stroke="Black" StrokeThickness="0.8" Data="M5,4 L7,1 M6.2,4.6 L8.2,1.6 M7.3,5.2 L9.3,2.2 M15.4,8.8 L16.3,7.5 M16.7,6.9 L17.6,5.6 M16.7,9.5 L17.5,8.2 M18,7.5 L18.9,6.2 M18,10.2 L18.9,8.9 M19.2,8.1 L20.1,6.8 M4,7.1 L6.3,10.1 M5.3,6.3 L6.3,7.6 M6.8,8.2 L7.8,9.4 M6.6,5.5 L8.9,8.6 M15.6,1.4 L16.6,2.7 M17.1,3.3 L18,4.6 M16.8,0.6 L19.1,3.8 M18,0 L19,1.3 M19.5,1.9 L20.5,3.1"/>
+              </Canvas>
               <Canvas x:Name="ru" Width="24" Height="12" ClipToBounds="True" Visibility="Collapsed">
                 <Rectangle Width="24" Height="4" Fill="White"/>
                 <Rectangle Canvas.Top="4" Width="24" Height="4" Fill="#0039A6"/>
@@ -69,6 +80,9 @@
           </DataTrigger>
           <DataTrigger Binding="{Binding Code}" Value="de">
             <Setter TargetName="de" Property="Visibility" Value="Visible"/>
+          </DataTrigger>
+          <DataTrigger Binding="{Binding Code}" Value="ko">
+            <Setter TargetName="ko" Property="Visibility" Value="Visible"/>
           </DataTrigger>
           <DataTrigger Binding="{Binding Code}" Value="ru">
             <Setter TargetName="ru" Property="Visibility" Value="Visible"/>
@@ -174,7 +188,7 @@
                the element is marked hit-test visible — without the mark, no click and no tooltip. -->
           <TextBlock FontSize="10.5" Margin="8,0,0,2" VerticalAlignment="Bottom" ToolTip="{views:Text TipVersion}" WindowChrome.IsHitTestVisibleInChrome="True"><Hyperlink NavigateUri="{Binding Source={x:Static core:AppInfo.ChangelogPage}}" Foreground="{StaticResource Muted}" RequestNavigate="OpenLink"><Run Text="{Binding Version, Mode=OneWay}"/></Hyperlink></TextBlock>
         </StackPanel>
-        <TextBlock Text="{views:Text Subtitle}" FontSize="10.5" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="headerSubtitle" Text="{views:Text Subtitle}" FontSize="10.5" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
     </DockPanel>
 
@@ -279,7 +293,7 @@
     <!-- The tabs, and at their height at the right the language of the window: flag and
          country code; choosing one counts at once. -->
     <Grid>
-    <ComboBox Panel.ZIndex="1" HorizontalAlignment="Right" VerticalAlignment="Top" Width="78" MinHeight="24" Margin="0,2,0,0"
+    <ComboBox Panel.ZIndex="1" Visibility="{Binding ShowLanguagePicker, Converter={StaticResource Visible}}" HorizontalAlignment="Right" VerticalAlignment="Top" Width="78" MinHeight="24" Margin="0,2,0,0"
               ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ToolTip="{views:Text LanguageTip}" ItemTemplate="{StaticResource LanguageItem}"/>
     <TabControl x:Name="tabs" Background="{StaticResource Back}" BorderBrush="{StaticResource Line}" Padding="10,0,10,0">
       <TabItem Header="{views:Text TabSettings}" Style="{StaticResource Tab}">
@@ -330,11 +344,11 @@
                 <ContentControl Style="{StaticResource InfoIcon}"
                                 ToolTip="{views:Text TipFloor}"/>
               </StackPanel>
-              <StackPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource Row}">
+              <StackPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource Row}" Visibility="{Binding DetailedPanelsAvailable, Converter={StaticResource Visible}}">
                 <CheckBox Content="{views:Text LiveTradePrice}" IsChecked="{Binding LiveTradePrice}" Style="{StaticResource Check}"/>
                 <ContentControl Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipLiveTradePrice}"/>
               </StackPanel>
-              <StackPanel Grid.Row="2" Grid.Column="1" Style="{StaticResource Row}">
+              <StackPanel Grid.Row="2" Grid.Column="1" Style="{StaticResource Row}" Visibility="{Binding DetailedPanelsAvailable, Converter={StaticResource Visible}}">
                 <CheckBox Content="{views:Text TradeInPerson}" IsChecked="{Binding TradeInPerson}" Style="{StaticResource Check}"/>
                 <ContentControl Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipTradeInPerson}"/>
               </StackPanel>
@@ -364,7 +378,7 @@
                 <views:KeyBox Width="158" Text="{Binding DiagnoseKey, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}"/>
                 <ContentControl Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipHotkey}"/>
               </StackPanel>
-              <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource Row}">
+              <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource Row}" Visibility="{Binding DetailedPanelsAvailable, Converter={StaticResource Visible}}">
                 <TextBlock Text="{views:Text ExactPriceKey}" Style="{StaticResource RowCaption}"/>
                 <views:KeyBox Width="158" Text="{Binding ExactKey, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}"/>
                 <ContentControl Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipExactPriceKey}"/>
@@ -421,7 +435,7 @@
                    change of language: the window keeps the width it was measured at. The
                    remnant switch covers the prices and the runes of the list. -->
               <CheckBox Grid.Row="0" Grid.Column="1" DataContext="{Binding Switches[2]}" Content="{Binding Label}" IsChecked="{Binding On}" Style="{StaticResource Check}"/>
-              <CheckBox Grid.Row="1" Grid.Column="1" DataContext="{Binding Switches[1]}" Content="{Binding Label}" IsChecked="{Binding On}" Style="{StaticResource Check}"/>
+              <CheckBox Grid.Row="1" Grid.Column="1" Visibility="{Binding DataContext.DetailedPanelsAvailable, ElementName=general, Converter={StaticResource Visible}}" DataContext="{Binding Switches[1]}" Content="{Binding Label}" IsChecked="{Binding On}" Style="{StaticResource Check}"/>
               <CheckBox Grid.Row="1" Grid.Column="2" Margin="18,0,0,0" DataContext="{Binding Switches[0]}" Content="{Binding Label}" IsChecked="{Binding On}" Style="{StaticResource Check}"/>
               <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="18,0,0,0">
                 <CheckBox DataContext="{Binding Switches[3]}" Content="{Binding Label}" IsChecked="{Binding On}" Style="{StaticResource Check}"/>
@@ -458,7 +472,7 @@
                   <CheckBox Content="{views:Text StartWithWindows}" IsChecked="{Binding StartWithWindows}" Style="{StaticResource Check}"/>
                   <ContentControl Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipStartWithWindows}"/>
                 </StackPanel>
-                <StackPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource Row}">
+                <StackPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource Row}" Visibility="{Binding ShowUpstreamUpdates, Converter={StaticResource Visible}}">
                   <CheckBox Content="{views:Text CheckForUpdates}" IsChecked="{Binding CheckForUpdates}" Style="{StaticResource Check}"/>
                   <ContentControl Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipCheckForUpdates}"/>
                 </StackPanel>
@@ -474,7 +488,7 @@
       <!-- The rumour section takes the remaining height; its list scrolls, buttons stay visible.
            Two boxes: the rumour list (header fixed, rows scroll, "+ Add custom row" as last row,
            hint below) and the community sheet (reload, source and date). -->
-      <TabItem Header="{views:Text TabRumours}" Style="{StaticResource Tab}">
+      <TabItem x:Name="rumourTab" Header="{views:Text TabRumours}" Style="{StaticResource Tab}" IsEnabled="{Binding DetailedPanelsAvailable}" Visibility="{Binding DetailedPanelsAvailable, Converter={StaticResource Visible}}">
         <DockPanel x:Name="expedition" Margin="0,10,0,0" LastChildFill="True" DataContext="{Binding Rumours}">
           <DockPanel LastChildFill="True">
             <!-- Same bottom gap as every other box. -->
@@ -611,7 +625,7 @@
       <!-- Waystones: a profile of summary values, tier, corrupted and
            mods, from which come the search text for the stash search, the profile's price on
            the trade site and the live price at a waystone's tooltip. -->
-      <TabItem Header="{views:Text TabWaystones}" Style="{StaticResource Tab}">
+      <TabItem x:Name="waystoneTab" Header="{views:Text TabWaystones}" Style="{StaticResource Tab}" IsEnabled="{Binding DetailedPanelsAvailable}" Visibility="{Binding DetailedPanelsAvailable, Converter={StaticResource Visible}}">
         <ScrollViewer x:Name="waystoneScroll" Margin="-1,0,-1,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
         <StackPanel x:Name="waystones" Margin="1,10,1,0" DataContext="{Binding Waystones}">
           <GroupBox Header="{views:Text GroupWaystoneProfile}" Style="{StaticResource Section}">
@@ -760,7 +774,7 @@
 
           <GroupBox Header="{views:Text GroupWaystoneSearch}" Style="{StaticResource Section}">
             <StackPanel>
-              <TextBox Margin="0,0,0,6" Text="{Binding Search, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" MinHeight="30" Style="{StaticResource Input}" views:Field.Invalid="{Binding SearchTooLong}"/>
+              <TextBox Margin="0,0,0,6" Text="{Binding Search, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas, Malgun Gothic" MinHeight="30" Style="{StaticResource Input}" views:Field.Invalid="{Binding SearchTooLong}"/>
               <DockPanel LastChildFill="True">
                 <Button DockPanel.Dock="Left" Content="{views:Text WaystoneCopy}" Command="{Binding CopyCommand}" Style="{StaticResource PlainButton}" Margin="0"/>
                 <ContentControl DockPanel.Dock="Left" Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipWaystones}"/>
@@ -777,7 +791,7 @@
       <!-- Tablets: one profile per kind of tablet (the kind list chooses it), uses left,
            wanted and unwanted mods; from them the search text, the profile's price and the
            live price at a tablet's tooltip, as on the Waystones tab. -->
-      <TabItem Header="{views:Text TabTablets}" Style="{StaticResource Tab}">
+      <TabItem x:Name="tabletTab" Header="{views:Text TabTablets}" Style="{StaticResource Tab}" IsEnabled="{Binding DetailedPanelsAvailable}" Visibility="{Binding DetailedPanelsAvailable, Converter={StaticResource Visible}}">
         <ScrollViewer x:Name="tabletScroll" Margin="-1,0,-1,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
         <StackPanel x:Name="tablets" Margin="1,10,1,0" DataContext="{Binding Tablets}">
           <GroupBox Header="{views:Text GroupWaystoneProfile}" Style="{StaticResource Section}">
@@ -893,7 +907,7 @@
 
           <GroupBox Header="{views:Text GroupWaystoneSearch}" Style="{StaticResource Section}">
             <StackPanel>
-              <TextBox Margin="0,0,0,6" Text="{Binding Search, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" MinHeight="30" Style="{StaticResource Input}" views:Field.Invalid="{Binding SearchTooLong}"/>
+              <TextBox Margin="0,0,0,6" Text="{Binding Search, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas, Malgun Gothic" MinHeight="30" Style="{StaticResource Input}" views:Field.Invalid="{Binding SearchTooLong}"/>
               <DockPanel LastChildFill="True">
                 <Button DockPanel.Dock="Left" Content="{views:Text WaystoneCopy}" Command="{Binding CopyCommand}" Style="{StaticResource PlainButton}" Margin="0"/>
                 <ContentControl DockPanel.Dock="Left" Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipTablets}"/>

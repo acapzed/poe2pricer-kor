@@ -9,7 +9,7 @@ namespace Poe2Pricer.Core.Tablets;
 // says it, the game's tag, and the two implicit lines every tablet of the kind carries
 // ("Adds Abysses to a Map", "# uses remaining"). De, ImplicitDe: the same in the German client
 // ("Abgrund-Tafel", "# Nutzungen übrig"); Name stays the kind's name everywhere else.
-public sealed record TabletKind(string Name, string Tag, string[] Implicit, string? De = null, string[]? ImplicitDe = null)
+public sealed record TabletKind(string Name, string Tag, string[] Implicit, string? De = null, string[]? ImplicitDe = null, string? Ko = null, string[]? ImplicitKo = null)
 {
     public override string ToString() => Name;
 }
@@ -17,7 +17,7 @@ public sealed record TabletKind(string Name, string Tag, string[] Implicit, stri
 // One line a tablet can carry, as WaystoneMod for waystones: Tablet names the kind that alone
 // rolls it, null for a line every kind rolls. From data/tablets/mods.json
 // (tools/tablet_mods.py).
-public sealed record TabletMod(string Kind, string? Tablet, string Text, string Stat, int? Min, int? Max, string? Trade, bool TradeNegated, string? De = null)
+public sealed record TabletMod(string Kind, string? Tablet, string Text, string Stat, int? Min, int? Max, string? Trade, bool TradeNegated, string? De = null, string? Ko = null, string? KoSignedAlias = null)
 {
     public bool HasValue => Text.Contains('#');
 
@@ -49,7 +49,9 @@ public static partial class TabletMods
         Kinds = root.GetProperty("kinds").EnumerateArray()
             .Select(k => new TabletKind(k.GetProperty("name").GetString()!, k.GetProperty("tag").GetString()!, k.GetProperty("implicit").EnumerateArray().Select(l => l.GetString()!).ToArray(),
                 k.TryGetProperty("de", out var de) ? de.GetString() : null,
-                k.TryGetProperty("implicitDe", out var implicitDe) ? implicitDe.EnumerateArray().Select(l => l.GetString()!).ToArray() : null))
+                k.TryGetProperty("implicitDe", out var implicitDe) ? implicitDe.EnumerateArray().Select(l => l.GetString()!).ToArray() : null,
+                k.TryGetProperty("ko", out var ko) ? ko.GetString() : null,
+                k.TryGetProperty("implicitKo", out var implicitKo) ? implicitKo.EnumerateArray().Select(l => l.GetString()!).ToArray() : null))
             .ToArray();
         var mods = new List<TabletMod>();
         foreach (var entry in root.GetProperty("mods").EnumerateArray())
@@ -66,7 +68,9 @@ public static partial class TabletMods
                     line.TryGetProperty("max", out var max) && max.ValueKind == JsonValueKind.Number ? max.GetInt32() : null,
                     line.TryGetProperty("trade", out var trade) && trade.ValueKind == JsonValueKind.String ? trade.GetString() : null,
                     line.TryGetProperty("tradeNegated", out var negated) && negated.ValueKind == JsonValueKind.True,
-                    line.TryGetProperty("de", out var lineDe) && lineDe.ValueKind == JsonValueKind.String ? lineDe.GetString() : null));
+                    line.TryGetProperty("de", out var lineDe) && lineDe.ValueKind == JsonValueKind.String ? lineDe.GetString() : null,
+                    line.TryGetProperty("ko", out var lineKo) ? lineKo.GetString() : null,
+                    line.TryGetProperty("koSignedAlias", out var koAlias) ? koAlias.GetString() : null));
         }
         foreach (var generic in mods.Where(m => m.Tablet is null && !m.HasValue))
         foreach (var own in mods.Where(m => m.Tablet is not null && m.HasValue && m.Stat != generic.Stat))

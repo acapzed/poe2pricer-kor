@@ -27,6 +27,14 @@ public partial class MainWindow : Window
         // cut off.
         DataContext = model;
         InitializeComponent();
+#if KOREAN_ONLY
+        headerSubtitle.Text = "한국어 전용 · 의식 보상 · 탐험 잔류물 · 보관함";
+#endif
+        model.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.DetailedPanelsAvailable))
+                SelectTab(tabs.SelectedIndex);
+        };
         // Every size of the file goes to the window (Windows takes the small one for the title
         // of the taskbar entry, a large one for the switcher). The title bar shows the smallest
         // one that has the wreath of rays and is no smaller than the symbol at twice the scaling.
@@ -85,6 +93,16 @@ public partial class MainWindow : Window
             e.Cancel = true;
             Hide();
         };
+    }
+
+    internal void SelectTab(int index)
+    {
+        if (index < 0 || index >= tabs.Items.Count)
+            index = 0;
+        if (DataContext is MainViewModel { DetailedPanelsAvailable: false }
+            && (tabs.Items[index] == rumourTab || tabs.Items[index] == waystoneTab || tabs.Items[index] == tabletTab))
+            index = 0;
+        tabs.SelectedIndex = index;
     }
 
     // The height the window may take; none: the work area of the screen. For tests, which
@@ -205,7 +223,13 @@ public partial class MainWindow : Window
     {
         // The guide opens in the program's language: the language goes as
         // "?lang=", which the browser gets only from a file URL, not from a bare path.
-        string target = guide is not null && System.IO.File.Exists(guide) ? new Uri(guide).AbsoluteUri + "?lang=" + Poe2Pricer.Core.Texts.Language : OnlineGuide;
+        bool hasLocalGuide = guide is not null && System.IO.File.Exists(guide);
+        if (!hasLocalGuide && Poe2Pricer.Core.GameLanguage.IsKoreanOnly)
+        {
+            ((MainViewModel)DataContext).Report(new(Poe2Pricer.Core.Texts.Get("InvalidFileNotFound")));
+            return;
+        }
+        string target = hasLocalGuide ? new Uri(guide!).AbsoluteUri + "?lang=" + Poe2Pricer.Core.Texts.Language : OnlineGuide;
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true });

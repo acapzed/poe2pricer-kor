@@ -912,4 +912,7 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
   <data name="RunesNotSaved" xml:space="preserve">
     <value>Die Runen-Klassen konnten nicht geschrieben werden: {0}</value>
   </data>
+  <data name="GameKoreanPartial" xml:space="preserve">
+    <value>In der koreanischen Spielversion sind Inselgerüchte sowie Wegstein- und Tafelfunktionen deaktiviert. Gespeicherte Einstellungen bleiben erhalten.</value>
+  </data>
 </root>

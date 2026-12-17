@@ -248,6 +248,18 @@ tablets in English and German with their value ranges, from the game's own data 
 Gear Games and are **not** covered by the MIT licence of this program; as of 2026-12-12 (patch
 1.0.0).
 
+### Korean fork data
+
+The Korean name index in `data/names/ko.json` joins the global and Kakao Path of Exile 2
+trade static-data catalogues by item identifier, with Korean names from the existing item
+catalogue used where applicable (`tools/korean_names.py`). The Korean source modifier
+strings come from the global/Kakao trade stat identifiers and item base names
+(`tools/korean_tooltip_mods.py`). They are not represented as MIT-licensed game assets.
+The Korean release does not ship the German dictionary or the rumour-font assets; the
+waystone, tablet and rumour overlays are disabled in that release.
+
+This fork is unofficial and not affiliated with or endorsed by Grinding Gear Games.
+
 ## Rumour texts (game data)
 
 The 20 texts of the Island Rumours ("All that glitters...", "Somethin' fishy...", …) and the names

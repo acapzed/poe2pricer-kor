@@ -19,7 +19,7 @@ public sealed class LabelLayer : FrameworkElement
     private static readonly Brush LightPlate = Frozen(new SolidColorBrush(Color.FromArgb(235, 240, 234, 220)));
     private static readonly Brush Unique = Frozen(new SolidColorBrush(Color.FromRgb(223, 142, 60)));
     private static readonly Pen Outline = new(Brushes.Black, 2) { LineJoin = PenLineJoin.Round };
-    private static readonly Typeface Face = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+    private static readonly Typeface Face = new(new FontFamily("Segoe UI, Malgun Gothic"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
     public Label[] Labels { get; set; } = [];
 
@@ -191,10 +191,10 @@ public sealed class LabelLayer : FrameworkElement
         Draw(dc, text, x + 6 + lead + s + 6, cy - text.Height / 2, outline: !l.Light);
     }
 
-    private static readonly Typeface Regular = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    private static readonly Typeface Regular = new(new FontFamily("Segoe UI, Malgun Gothic"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
-    private static readonly Typeface Light = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Light, FontStretches.Normal);
-    private static readonly Typeface SemiBold = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+    private static readonly Typeface Light = new(new FontFamily("Segoe UI, Malgun Gothic"), FontStyles.Normal, FontWeights.Light, FontStretches.Normal);
+    private static readonly Typeface SemiBold = new(new FontFamily("Segoe UI, Malgun Gothic"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     private static readonly Brush Card = Frozen(new SolidColorBrush(Color.FromArgb(225, 18, 18, 22)));
     private static readonly Brush Ink = Frozen(new SolidColorBrush(Color.FromRgb(235, 235, 240)));
     private static readonly Brush Faint = Frozen(new SolidColorBrush(Color.FromRgb(150, 150, 160)));
@@ -310,7 +310,10 @@ public sealed class LabelLayer : FrameworkElement
             rowY += 18;
             foreach (var e in island.Rotated)
             {
-                Row(e, e.Name, null, rowY, dimmed: true, marked: false);
+                var shown = language == GameLanguage.Korean && RumourBook.IdentifyKnown(e) is { } official
+                    ? RumourTexts.Shown(language, official.Text)
+                    : null;
+                Row(e, shown?.Rumour ?? e.Name, shown?.Island, rowY, dimmed: true, marked: false);
                 rowY += rowHeight;
             }
         }

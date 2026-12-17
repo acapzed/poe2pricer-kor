@@ -120,6 +120,8 @@ public sealed class RumourBook
     public static RumourBook LoadCached(string? folder = null)
     {
         var book = new RumourBook(folder ?? Settings.Folder);
+        if (GameLanguage.IsKoreanOnly)
+            return book;
         book.ReadWeights();
         List<Rumour> list = [];
         // A copy that cannot be read just now (held by a virus scanner or a sync tool) counts
@@ -464,6 +466,45 @@ public sealed class RumourBook
         return ranked[0].Entry;
     }
 
+
+    // Exact aliases published by the existing English community sources, after Corrected
+    // fixes the swapped Bleached Shoals/Barren Atoll entries. A name AND its island must
+    // agree; missing or duplicate rows must not inherit the closest title's grade.
+    public Rumour? MatchKnown(RumourText clue)
+    {
+        var matches = Entries.Where(row => IsKnown(row, clue)).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
+
+    // Used when drawing already-seen community rows: preserve the underlying names and
+    // ratings, but use the game's actual translation when the canonical clue is known.
+    public static RumourText? IdentifyKnown(Rumour row)
+    {
+        var matches = RumourTexts.All.Where(clue => IsKnown(row, clue)).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
+
+    private static bool IsKnown(Rumour row, RumourText clue)
+    {
+        string key = Key(clue.Text);
+        string name = Key(row.Name);
+        if (name != key && (key, name) is not (
+            ("somethinfishy", "somethingfishy") or
+            ("nothintodrink", "nothingtodrink") or
+            ("thelasttofall", "lasttofall") or
+            ("warmbutrisky", "itswarm")
+        ))
+            return false;
+        string map = Key(row.Map);
+        string island = Key(clue.Island);
+        return map == island || (row.Custom && map.Length == 0 && name == key) || (island, map) is
+            ("thefracturedlake", "lakeofkalandra" or "fracturedlake") or
+            ("thejadeisles", "jadeislesnonexpboss" or "jadeisles") or
+            ("grazedprairie", "grazedpraire") or
+            ("lushisle", "lushisland") or
+            ("mooroffallenskies", "moor");
+    }
+
     private static double Similarity(string a, string b)
     {
         // Longest common subsequence ratio: tolerant to dropped and garbled letters.
@@ -652,6 +693,8 @@ public sealed class RumourReader : IDisposable
 
     private async Task<RumourLine[]> ReadStandardAsync(Mat bgr, RumourPanel panel, RumourBook book, string language)
     {
+        if (GameLanguage.Known(language) == GameLanguage.Korean)
+            return await ReadKoreanAsync(bgr, panel, book);
         // A drawn line is stored under the game's text, which the table writes a little
         // differently ("Somethin' fishy..." / "Something Fishy").
         var names = new Dictionary<string, string?>();
@@ -712,6 +755,73 @@ public sealed class RumourReader : IDisposable
                 shapes!.Learn(read.Name, shape);
         }
         return lines.OrderBy(l => l.CenterY).ToArray();
+    }
+
+
+    // This reader is intentionally independent of the English/German shape memory and
+    // handwriting thresholds: it never learns a wrong Korean reading into a shared cache.
+    private async Task<RumourLine[]> ReadKoreanAsync(Mat bgr, RumourPanel panel, RumourBook book)
+    {
+        // Hold the photograph's anchors separately from all OCR variants. Unknown lines
+        // are only placed from the ink in the panel, not from arbitrary surrounding text.
+        var ink = RumourShapes.Cut(bgr, panel).Select(l => l.CenterY).ToArray();
+        var readings = new List<(double Y, string Text, RumourText Clue, double? ContinuationY)>();
+        if (TitleReader.Available(GameLanguage.OcrTag(GameLanguage.Korean)))
+        {
+            foreach (var (scale, prep) in new[] { (2d, TextPrep.Plain), (2d, TextPrep.Binarised), (3d, TextPrep.Plain) })
+            {
+                var read = await ocr.ReadRegionAsync(bgr, panel.Rows.Rect(), scale, prep, GameLanguage.Korean);
+                var lines = read.Where(line => RumourTexts.KoreanKey(line.Text).Length > 0).OrderBy(line => line.CenterY).ToArray();
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var (text, y, _, _) = lines[i];
+                    if (RumourTexts.MatchKorean(text) is { } clue)
+                    {
+                        readings.Add((y, text, clue, null));
+                        continue;
+                    }
+                    if (i + 1 >= lines.Length)
+                        continue;
+                    var (next, nextY, _, _) = lines[i + 1];
+                    // The normal rows are approximately 50 px apart. Two nearer pieces
+                    // can be a wrapped clue, but never merge two complete clues together.
+                    if (nextY - y is >= 10 and <= 35 && RumourTexts.MatchKorean(next) is null
+                        && RumourTexts.MatchKorean(text + " " + next) is { } wrap)
+                    {
+                        readings.Add((y, text + " " + next, wrap, nextY));
+                        i++;
+                    }
+                }
+            }
+        }
+
+        // Disagreeing exact matches at the same height are not accepted. Nearby ink
+        // anchors on *both* portions of a wrapped clue count as a single overlay row.
+        const double tolerance = 12;
+        var rows = new List<RumourLine>();
+        foreach (var reading in readings.OrderBy(r => r.Y))
+        {
+            if (rows.Any(r => Math.Abs(r.CenterY - reading.Y) <= tolerance))
+                continue;
+            var nearby = readings.Where(r => Math.Abs(r.Y - reading.Y) <= tolerance).ToArray();
+            var clues = nearby.Select(r => r.Clue).Distinct().Take(2).ToArray();
+            if (clues.Length != 1)
+            {
+                rows.Add(new("", reading.Y, null, GameLanguage.Korean));
+                continue;
+            }
+            var known = clues[0];
+            var local = RumourTexts.Korean[known.Text];
+            rows.Add(new(reading.Text, reading.Y, book.MatchKnown(known), GameLanguage.Korean, local.Text, local.Island));
+        }
+        foreach (double y in ink)
+        {
+            if (rows.Any(r => Math.Abs(r.CenterY - y) <= tolerance)
+                || readings.Any(r => r.ContinuationY is { } rest && Math.Abs(rest - y) <= tolerance))
+                continue;
+            rows.Add(new("", y, null, GameLanguage.Korean));
+        }
+        return rows.OrderBy(row => row.CenterY).ToArray();
     }
 
     // sure: the lines (by their centre) that a reading named clearly.

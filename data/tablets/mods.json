@@ -13,6 +13,11 @@
    "implicitDe": [
     "Fügt einer Karte Abgründe hinzu",
     "# Nutzungen übrig"
+   ],
+   "ko": "심연 서판",
+   "implicitKo": [
+    "지도에 심연 추가",
+    "잔여 사용 횟수 #회"
    ]
   },
   {
@@ -27,6 +32,11 @@
    "implicitDe": [
     "Fügt einer Karte einen Riss ins Jenseits hinzu",
     "# Nutzungen übrig"
+   ],
+   "ko": "균열 서판",
+   "implicitKo": [
+    "지도에 저세상 균열 1개 추가",
+    "잔여 사용 횟수 #회"
    ]
   },
   {
@@ -41,6 +51,11 @@
    "implicitDe": [
     "Fügt einer Karte einen Spiegel des Deliriums hinzu",
     "# Nutzungen übrig"
+   ],
+   "ko": "환영 서판",
+   "implicitKo": [
+    "지도에 환영의 거울 1개 추가",
+    "잔여 사용 횟수 #회"
    ]
   },
   {
@@ -55,6 +70,11 @@
    "implicitDe": [
     "Fügt einer Karte eine kalguurische Expedition hinzu",
     "# Nutzungen übrig"
+   ],
+   "ko": "탐험 서판",
+   "implicitKo": [
+    "지도에 칼구르 탐험 1개 추가",
+    "잔여 사용 횟수 #회"
    ]
   },
   {
@@ -69,6 +89,11 @@
    "implicitDe": [
     "Fügt einer Karte Bestrahlung hinzu",
     "# Nutzungen übrig"
+   ],
+   "ko": "방사능 노출 서판",
+   "implicitKo": [
+    "지도에 방사능 노출 추가",
+    "잔여 사용 횟수 #회"
    ]
   },
   {
@@ -83,6 +108,11 @@
    "implicitDe": [
     "Verstärkt den Kartenboss einer Karte",
     "# Nutzungen übrig"
+   ],
+   "ko": "감독관 서판",
+   "implicitKo": [
+    "지도의 지도 보스 강화",
+    "잔여 사용 횟수 #회"
    ]
   },
   {
@@ -97,6 +127,11 @@
    "implicitDe": [
     "Fügt einer Karte Ritual-Altäre hinzu",
     "# Nutzungen übrig"
+   ],
+   "ko": "의식 서판",
+   "implicitKo": [
+    "지도에 의식 제단 추가",
+    "잔여 사용 횟수 #회"
    ]
   },
   {
@@ -111,6 +146,11 @@
    "implicitDe": [
     "Fügt einer Karte Vaal-Leuchtfeuer hinzu",
     "# Nutzungen übrig"
+   ],
+   "ko": "사원 서판",
+   "implicitKo": [
+    "지도에 바알 등대 추가",
+    "잔여 사용 횟수 #회"
    ]
   }
  ],
@@ -134,7 +174,8 @@
        18
       ]
      ],
-     "trade": "explicit.stat_57434274"
+     "trade": "explicit.stat_57434274",
+     "ko": "지도 내 경험치 획득 #% 증가"
     }
    ]
   },
@@ -157,7 +198,8 @@
        35
       ]
      ],
-     "trade": "explicit.stat_1133965702"
+     "trade": "explicit.stat_1133965702",
+     "ko": "이 지역에서 발견하는 골드 #% 증가"
     }
    ]
   },
@@ -180,7 +222,8 @@
        7
       ]
      ],
-     "trade": "explicit.stat_2017682521"
+     "trade": "explicit.stat_2017682521",
+     "ko": "지도 내 무리 규모 #% 증가"
     }
    ]
   },
@@ -203,7 +246,8 @@
        12
       ]
      ],
-     "trade": "explicit.stat_2306002879"
+     "trade": "explicit.stat_2306002879",
+     "ko": "지도에서 발견하는 아이템 희귀도 #% 증가"
     }
    ]
   },
@@ -226,7 +270,8 @@
        1
       ]
      ],
-     "trade": "explicit.stat_358129101"
+     "trade": "explicit.stat_358129101",
+     "ko": "지도에 아즈메리 혼백 #개 추가 등장"
     }
    ]
   },
@@ -249,7 +294,8 @@
        3
       ]
      ],
-     "trade": "explicit.stat_231864447"
+     "trade": "explicit.stat_231864447",
+     "ko": "지도에 희귀 상자 #개 추가 등장"
     }
    ]
   },
@@ -264,7 +310,8 @@
      "text": "Map contains an additional Essence",
      "de": "Karte enthält eine zusätzliche Essenz",
      "stat": "map_extra_monoliths",
-     "trade": "explicit.stat_395808938"
+     "trade": "explicit.stat_395808938",
+     "ko": "지도에 에센스 1개 추가 등장"
     }
    ]
   },
@@ -279,7 +326,8 @@
      "text": "Map contains an additional Summoning Circle",
      "de": "Karte enthält einen zusätzlichen Beschwörungskreis",
      "stat": "map_num_extra_stone_circles",
-     "trade": "explicit.stat_2839545956"
+     "trade": "explicit.stat_2839545956",
+     "ko": "지도에 소환의 원 1개 추가 등장"
     }
    ]
   },
@@ -302,7 +350,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_3873704640"
+     "trade": "explicit.stat_3873704640",
+     "ko": "지도에 마법 몬스터 #% 증가"
     }
    ]
   },
@@ -325,7 +374,8 @@
        20
       ]
      ],
-     "trade": "explicit.stat_4142653832"
+     "trade": "explicit.stat_4142653832",
+     "ko": "지도의 몬스터 희귀도 #% 증가"
     }
    ]
   },
@@ -348,7 +398,8 @@
        35
       ]
      ],
-     "trade": "explicit.stat_3793155082"
+     "trade": "explicit.stat_3793155082",
+     "ko": "지도에 희귀 몬스터 수 #% 증가"
     }
    ]
   },
@@ -371,7 +422,8 @@
        1
       ]
      ],
-     "trade": "explicit.stat_3550168289"
+     "trade": "explicit.stat_3550168289",
+     "ko": "지도에 탈주 유배자 추가 #명이 서식"
     }
    ]
   },
@@ -394,7 +446,8 @@
        15
       ]
      ],
-     "trade": "explicit.stat_2065500219"
+     "trade": "explicit.stat_2065500219",
+     "ko": "몬스터의 효율 #% 증가"
     }
    ]
   },
@@ -417,7 +470,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_2777224821"
+     "trade": "explicit.stat_2777224821",
+     "ko": "지도에서 발견하는 경로석 수량 #% 증가"
     }
    ]
   },
@@ -432,7 +486,8 @@
      "text": "Map contains an additional Shrine",
      "de": "Karte enthält einen zusätzlichen Schrein",
      "stat": "map_num_extra_shrines",
-     "trade": "explicit.stat_1468737867"
+     "trade": "explicit.stat_1468737867",
+     "ko": "지도에 성소 1개 추가 등장"
     }
    ]
   },
@@ -447,7 +502,8 @@
      "text": "Map contains an additional Strongbox",
      "de": "Karte enthält einen zusätzlichen Tresor",
      "stat": "map_num_extra_strongboxes",
-     "trade": "explicit.stat_3240183538"
+     "trade": "explicit.stat_3240183538",
+     "ko": "지도에 금고 1개 추가 등장"
     }
    ]
   },
@@ -470,7 +526,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_588512487"
+     "trade": "explicit.stat_588512487",
+     "ko": "지도에 무작위 속성 부여 #개 추가"
     }
    ]
   },
@@ -493,7 +550,8 @@
        100
       ]
      ],
-     "trade": "explicit.stat_267210597"
+     "trade": "explicit.stat_267210597",
+     "ko": "지도에 소환의 원이 등장할 확률 #% 증가"
     }
    ]
   },
@@ -516,7 +574,8 @@
        100
       ]
      ],
-     "trade": "explicit.stat_3815617979"
+     "trade": "explicit.stat_3815617979",
+     "ko": "지도에 아즈메리 혼백이 등장할 확률 #% 증가"
     }
    ]
   },
@@ -539,7 +598,8 @@
        100
       ]
      ],
-     "trade": "explicit.stat_1825943485"
+     "trade": "explicit.stat_1825943485",
+     "ko": "지도에 에센스가 등장할 확률 #% 증가"
     }
    ]
   },
@@ -562,7 +622,8 @@
        100
       ]
      ],
-     "trade": "explicit.stat_1352729973"
+     "trade": "explicit.stat_1352729973",
+     "ko": "지도에 탈주 유배자가 등장할 확률 #% 증가"
     }
    ]
   },
@@ -585,7 +646,8 @@
        100
       ]
      ],
-     "trade": "explicit.stat_689816330"
+     "trade": "explicit.stat_689816330",
+     "ko": "지도에 성소가 등장할 확률 #% 증가"
     }
    ]
   },
@@ -608,7 +670,8 @@
        100
       ]
      ],
-     "trade": "explicit.stat_4279535856"
+     "trade": "explicit.stat_4279535856",
+     "ko": "지도에 금고가 등장할 확률 #% 증가"
     }
    ]
   },
@@ -631,7 +694,8 @@
        1
       ]
      ],
-     "trade": "explicit.stat_3371085671"
+     "trade": "explicit.stat_3371085671",
+     "ko": "고유 몬스터가 속성 #개 추가 보유"
     }
    ]
   },
@@ -654,7 +718,8 @@
        3
       ]
      ],
-     "trade": "explicit.stat_243380454"
+     "trade": "explicit.stat_243380454",
+     "ko": "지도 내 심연에 추가 희귀 몬스터 #마리 생성"
     }
    ]
   },
@@ -677,7 +742,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_2789248444"
+     "trade": "explicit.stat_2789248444",
+     "ko": "지도 내 심연 몬스터가 심연 속성을 보유할 확률 #% 증가"
     }
    ]
   },
@@ -700,7 +766,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_1710200734"
+     "trade": "explicit.stat_1710200734",
+     "ko": "지도 내 심연에서 훼손된 화폐가 등장할 확률 #% 증가"
     }
    ]
   },
@@ -715,7 +782,8 @@
      "text": "Abyss Pits in Map are twice as likely to have Rewards",
      "de": "Abgrund-Gruben in der Karte haben mit doppelter Wahrscheinlichkeit Belohnungen",
      "stat": "map_abyss_no_reward_chance_+%",
-     "trade": "explicit.stat_4256531808"
+     "trade": "explicit.stat_4256531808",
+     "ko": "지도 내 심연 구덩이에서 보상을 제공할 확률 2배"
     }
    ]
   },
@@ -738,7 +806,8 @@
        12
       ]
      ],
-     "trade": "explicit.stat_664606484"
+     "trade": "explicit.stat_664606484",
+     "ko": "닫은 구덩이 하나당 심연 몬스터의 효율 #%씩, 최대 100%까지 증가"
     }
    ]
   },
@@ -761,7 +830,8 @@
        20
       ]
      ],
-     "trade": "explicit.stat_2722831300"
+     "trade": "explicit.stat_2722831300",
+     "ko": "지도 내 심연이 심연 지하로 이어질 확률 #% 증가"
     }
    ]
   },
@@ -784,7 +854,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_944630113"
+     "trade": "explicit.stat_944630113",
+     "ko": "지도 내 심연에서 생성되는 몬스터 #% 증가"
     }
    ]
   },
@@ -799,7 +870,8 @@
      "text": "Map contains an additional Abyss",
      "de": "Karte enthält einen zusätzlichen Abgrund",
      "stat": "map_num_extra_abysses",
-     "trade": "explicit.stat_1070816711"
+     "trade": "explicit.stat_1070816711",
+     "ko": "지도에 심연 1개 추가 등장"
     }
    ]
   },
@@ -822,7 +894,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_2890355696"
+     "trade": "explicit.stat_2890355696",
+     "ko": "지도에 #% 확률로 심연 4개 추가 등장"
     }
    ]
   },
@@ -845,7 +918,8 @@
        20
       ]
      ],
-     "trade": "explicit.stat_2895378479"
+     "trade": "explicit.stat_2895378479",
+     "ko": "지도 내 희귀 균열 몬스터의 효율 #% 증가"
     }
    ]
   },
@@ -868,7 +942,8 @@
        60
       ]
      ],
-     "trade": "explicit.stat_2778285247"
+     "trade": "explicit.stat_2778285247",
+     "ko": "지도에서 발견하는 벌레집 피 수량 #% 증가"
     }
    ]
   },
@@ -891,7 +966,8 @@
        60
       ]
      ],
-     "trade": "explicit.stat_472809816"
+     "trade": "explicit.stat_472809816",
+     "ko": "지도에서 발견하는 생명의 결실 수량 #% 증가"
     }
    ]
   },
@@ -914,7 +990,8 @@
        15
       ]
      ],
-     "trade": "explicit.stat_1210760818"
+     "trade": "explicit.stat_1210760818",
+     "ko": "지도 내 균열의 무리 규모 #% 증가"
     }
    ]
   },
@@ -937,7 +1014,8 @@
        50
       ]
      ],
-     "trade": "explicit.stat_2433436306"
+     "trade": "explicit.stat_2433436306",
+     "ko": "지도 내 균열에 제쉬트의 총사령관 브룬이 등장할 확률 #% 증가"
     }
    ]
   },
@@ -960,7 +1038,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_3762913035"
+     "trade": "explicit.stat_3762913035",
+     "ko": "지도 내 불안정한 균열이 안정화되면 희귀 몬스터 #마리를 추가로 생성함"
     }
    ]
   },
@@ -983,7 +1062,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_2889272422"
+     "trade": "explicit.stat_2889272422",
+     "ko": "지도에서 생명의 결실이 #% 확률로 1레벨 높게 떨어짐"
     }
    ]
   },
@@ -1006,7 +1086,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_3836551197"
+     "trade": "explicit.stat_3836551197",
+     "ko": "지도에서 발견하는 복제된 영토 파편의 중첩 개수 #% 증가"
     }
    ]
   },
@@ -1029,7 +1110,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_3962960008"
+     "trade": "explicit.stat_3962960008",
+     "ko": "지도 내 환영 인카운터의 고유 보스 등장 확률 #% 증폭"
     }
    ]
   },
@@ -1052,7 +1134,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_1769611692"
+     "trade": "explicit.stat_1769611692",
+     "ko": "지도 내 환영 안개가 플레이어에게 적용하는 환영 #% 증가"
     }
    ]
   },
@@ -1076,7 +1159,9 @@
       ]
      ],
      "trade": "explicit.stat_3350944114",
-     "tradeNegated": true
+     "tradeNegated": true,
+     "koSignedAlias": "지도 내 환영 안개가 -#% 더 빠르게 사라짐",
+     "ko": "지도 내 환영 안개가 #% 더 느리게 사라짐"
     }
    ]
   },
@@ -1099,7 +1184,8 @@
        12
       ]
      ],
-     "trade": "explicit.stat_3226351972"
+     "trade": "explicit.stat_3226351972",
+     "ko": "지도 내 환영 안개가 #초 추가로 지속되고 사라짐"
     }
    ]
   },
@@ -1122,7 +1208,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_551040294"
+     "trade": "explicit.stat_551040294",
+     "ko": "지도 내 환영 안개에서 생성되는 분열의 거울 #% 증가"
     }
    ]
   },
@@ -1145,7 +1232,8 @@
        26
       ]
      ],
-     "trade": "explicit.stat_900933517"
+     "trade": "explicit.stat_900933517",
+     "ko": "지도 내 환영 안개에서 생성되는 거울 파편 #% 증가"
     }
    ]
   },
@@ -1168,7 +1256,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_3465791711"
+     "trade": "explicit.stat_3465791711",
+     "ko": "지도 내 환영 몬스터의 무리 규모 #% 증가"
     }
    ]
   },
@@ -1191,7 +1280,8 @@
        5
       ]
      ],
-     "trade": "explicit.stat_2323782229"
+     "trade": "explicit.stat_2323782229",
+     "ko": "지도 내 희귀 몬스터 처치 시 환영 거울 타이머 #초 동안 일시 정지"
     }
    ]
   },
@@ -1214,7 +1304,8 @@
        10
       ]
      ],
-     "trade": "explicit.stat_3039133122"
+     "trade": "explicit.stat_3039133122",
+     "ko": "지도 내 탐험 폭발물 효과 범위 #% 증가"
     }
    ]
   },
@@ -1237,7 +1328,8 @@
        25
       ]
      ],
-     "trade": "explicit.stat_2905096233"
+     "trade": "explicit.stat_2905096233",
+     "ko": "지도 내 탐험 몬스터 희귀도 #% 증가"
     }
    ]
   },
@@ -1260,7 +1352,8 @@
        25
       ]
      ],
-     "trade": "explicit.stat_1083387327"
+     "trade": "explicit.stat_1083387327",
+     "ko": "지도 내 룬 몬스터가 떨어뜨리는 탐험 일지의 수량 #% 증가"
     }
    ]
   },
@@ -1283,7 +1376,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_1183698646"
+     "trade": "explicit.stat_1183698646",
+     "ko": "지도 내 탐험에 얼음에 뒤덮인 보스 #마리 추가 등장"
     }
    ]
   },
@@ -1306,7 +1400,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_1109460697"
+     "trade": "explicit.stat_1109460697",
+     "ko": "지도 내 탐험에 베리시움 보초 #마리 추가 등장"
     }
    ]
   },
@@ -1329,7 +1424,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_181823691"
+     "trade": "explicit.stat_181823691",
+     "ko": "지도 내 탐험에 묻힌 금고 #개 등장"
     }
    ]
   },
@@ -1352,7 +1448,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_2852112245"
+     "trade": "explicit.stat_2852112245",
+     "ko": "지도 내 탐험에 바알 유물 #개 추가 등장"
     }
    ]
   },
@@ -1375,7 +1472,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_3653794255"
+     "trade": "explicit.stat_3653794255",
+     "ko": "탐험에 +#% 초과 확률로 베리시움 유적 1개 추가 등장"
     }
    ]
   },
@@ -1398,7 +1496,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_779964546"
+     "trade": "explicit.stat_779964546",
+     "ko": "탐험이 +#% 초과 확률로 지도 내 룬 몬스터 복제"
     }
    ]
   },
@@ -1421,7 +1520,8 @@
        25
       ]
      ],
-     "trade": "explicit.stat_1640965354"
+     "trade": "explicit.stat_1640965354",
+     "ko": "지도에 룬 몬스터 표시물 수량 #% 증가"
     }
    ]
   },
@@ -1444,7 +1544,8 @@
        25
       ]
      ],
-     "trade": "explicit.stat_3520418269"
+     "trade": "explicit.stat_3520418269",
+     "ko": "베리시움 유적의 몬스터가 떨어뜨리는 베리시움 #% 증가"
     }
    ]
   },
@@ -1490,7 +1591,8 @@
        35
       ]
      ],
-     "trade": "explicit.stat_3871299443"
+     "trade": "explicit.stat_3871299443",
+     "ko": "지도 내 베리시움 유적이 추가 룬 속성을 추가할 확률 +#%"
     }
    ]
   },
@@ -1513,7 +1615,8 @@
        20
       ]
      ],
-     "trade": "explicit.stat_3119172063"
+     "trade": "explicit.stat_3119172063",
+     "ko": "지도 보스가 떨어뜨리는 아이템의 수량 #% 증가"
     }
    ]
   },
@@ -1536,7 +1639,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_1457896329"
+     "trade": "explicit.stat_1457896329",
+     "ko": "지도 보스가 떨어뜨리는 경로석의 수량 #% 증가"
     }
    ]
   },
@@ -1559,7 +1663,8 @@
        60
       ]
      ],
-     "trade": "explicit.stat_4255069232"
+     "trade": "explicit.stat_4255069232",
+     "ko": "지도 보스가 떨어뜨리는 아이템의 희귀도 #% 증가"
     }
    ]
   },
@@ -1582,7 +1687,8 @@
        80
       ]
      ],
-     "trade": "explicit.stat_3860150265"
+     "trade": "explicit.stat_3860150265",
+     "ko": "지도 보스가 주는 경험치 #% 증폭"
     }
    ]
   },
@@ -1605,7 +1711,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_775597083"
+     "trade": "explicit.stat_775597083",
+     "ko": "지도에 아즈메리 혼백 #개 추가 등장"
     }
    ]
   },
@@ -1628,7 +1735,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_2162684861"
+     "trade": "explicit.stat_2162684861",
+     "ko": "지도에 에센스 #개 추가 등장"
     }
    ]
   },
@@ -1651,7 +1759,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_3042527515"
+     "trade": "explicit.stat_3042527515",
+     "ko": "지도에 성소 #개 추가 등장"
     }
    ]
   },
@@ -1674,7 +1783,8 @@
        2
       ]
      ],
-     "trade": "explicit.stat_3040603554"
+     "trade": "explicit.stat_3040603554",
+     "ko": "지도에 금고 #개 추가 등장"
     }
    ]
   },
@@ -1698,7 +1808,9 @@
       ]
      ],
      "trade": "explicit.stat_1345835998",
-     "tradeNegated": true
+     "tradeNegated": true,
+     "koSignedAlias": "지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 -#% 증가",
+     "ko": "지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 #% 감소"
     }
    ]
   },
@@ -1721,7 +1833,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_28208665"
+     "trade": "explicit.stat_28208665",
+     "ko": "지도 내 의식 제단에 보류한 헌정품이 다시 등장하는 시간 #% 가속"
     }
    ]
   },
@@ -1744,7 +1857,8 @@
        6
       ]
      ],
-     "trade": "explicit.stat_937291386"
+     "trade": "explicit.stat_937291386",
+     "ko": "지도 내 의식 제단에서 무작위 변경된 헌정품이 #%의 확률로 공물 점수를 소모하지 않음"
     }
    ]
   },
@@ -1767,7 +1881,8 @@
        30
       ]
      ],
-     "trade": "explicit.stat_159726667"
+     "trade": "explicit.stat_159726667",
+     "ko": "지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 #% 증가"
     }
    ]
   },
@@ -1791,7 +1906,9 @@
       ]
      ],
      "trade": "explicit.stat_2282052746",
-     "tradeNegated": true
+     "tradeNegated": true,
+     "koSignedAlias": "지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 -#% 증가",
+     "ko": "지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 #% 감소"
     }
    ]
   },
@@ -1814,7 +1931,8 @@
        70
       ]
      ],
-     "trade": "explicit.stat_1031644647"
+     "trade": "explicit.stat_1031644647",
+     "ko": "지도 내 의식 제단에서 되살아난 몬스터가 마법 등급일 확률 #% 증가"
     }
    ]
   },
@@ -1837,7 +1955,8 @@
        40
       ]
      ],
-     "trade": "explicit.stat_3979184174"
+     "trade": "explicit.stat_3979184174",
+     "ko": "지도 내 의식 제단에서 되살아난 몬스터가 희귀 등급일 확률 #% 증가"
     }
    ]
   },
@@ -1860,7 +1979,8 @@
        3
       ]
      ],
-     "trade": "explicit.stat_120737942"
+     "trade": "explicit.stat_120737942",
+     "ko": "지도 내 의식 제단이 헌정품 무작위 변경 추가 #회 허용"
     }
    ]
   },
@@ -1883,7 +2003,8 @@
        70
       ]
      ],
-     "trade": "explicit.stat_4219853180"
+     "trade": "explicit.stat_4219853180",
+     "ko": "지도 내 의식 헌정품이 징조일 확률 #% 증가"
     }
    ]
   },
@@ -1904,7 +2025,8 @@
        1
       ]
      ],
-     "trade": "explicit.stat_3294218801"
+     "trade": "explicit.stat_3294218801",
+     "ko": "지도 내 바알 등대 주위에 몬스터 무리 #개 추가 등장"
     }
    ]
   },
@@ -1925,7 +2047,8 @@
        60
       ]
      ],
-     "trade": "explicit.stat_1359775981"
+     "trade": "explicit.stat_1359775981",
+     "ko": "#% 확률로 지도 내 바알 등대 주위에 몬스터 무리 추가 등장"
     }
    ]
   },
@@ -1946,7 +2069,8 @@
        25
       ]
      ],
-     "trade": "explicit.stat_3937291366"
+     "trade": "explicit.stat_3937291366",
+     "ko": "#% 확률로 지도에 바알 등대 고유 몬스터 추가"
     }
    ]
   },
@@ -1967,7 +2091,8 @@
        10
       ]
      ],
-     "trade": "explicit.stat_1940774881"
+     "trade": "explicit.stat_1940774881",
+     "ko": "지도 내 바알 등대에서 #% 확률로 수정 1개 추가 획득"
     }
    ]
   },
@@ -1988,7 +2113,8 @@
        60
       ]
      ],
-     "trade": "explicit.stat_2514439422"
+     "trade": "explicit.stat_2514439422",
+     "ko": "지도 내 바알 등대 상자가 희귀 등급일 확률 #% 증가"
     }
    ]
   },
@@ -2009,7 +2135,8 @@
        50
       ]
      ],
-     "trade": "explicit.stat_632698321"
+     "trade": "explicit.stat_632698321",
+     "ko": "지도 내 바알 등대가 추가 몬스터를 소환할 확률 #% 증가"
     }
    ]
   },
@@ -2030,9 +2157,11 @@
        30
       ]
      ],
-     "trade": "explicit.stat_890040946"
+     "trade": "explicit.stat_890040946",
+     "ko": "지도 내 바알 등대 주위의 몬스터 무리 규모 #% 증가"
     }
    ]
   }
- ]
+ ],
+ "koreanSource": "Official global/Kakao trade2/data/stats (same stat IDs); static trade2/data/items tablet base names"
 }

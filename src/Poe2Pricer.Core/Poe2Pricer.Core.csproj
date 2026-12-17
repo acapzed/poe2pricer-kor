@@ -12,10 +12,16 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Built into the assembly: no loose file beside the program, nothing fetched at run time. -->
-    <EmbeddedResource Include="../../data/fonts/Caveat-Bold.ttf" LogicalName="Caveat-Bold.ttf" />
-    <EmbeddedResource Include="../../data/names/de.json" LogicalName="Names.de.json" />
+    <EmbeddedResource Include="../../data/fonts/Caveat-Bold.ttf" LogicalName="Caveat-Bold.ttf" Condition="'$(KoreanOnly)' != 'true'" />
+    <EmbeddedResource Include="../../data/names/de.json" LogicalName="Names.de.json" Condition="'$(KoreanOnly)' != 'true'" />
+    <EmbeddedResource Include="../../data/names/ko.json" LogicalName="Names.ko.json" />
     <EmbeddedResource Include="../../data/waystones/mods.json" LogicalName="Waystones.mods.json" />
     <EmbeddedResource Include="../../data/tablets/mods.json" LogicalName="Tablets.mods.json" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(KoreanOnly)' == 'true'">
+    <Compile Remove="Windows/RumourGameWindow.cs" />
+    <EmbeddedResource Remove="Languages/Strings*.resx" />
+    <EmbeddedResource Include="Languages/Strings.ko.resx" WithCulture="false" ManifestResourceName="Poe2Pricer.Core.Languages.Strings" LogicalName="Poe2Pricer.Core.Languages.Strings.resources" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="OpenCvSharp4" Version="4.11.0.20250507" />

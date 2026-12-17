@@ -29,7 +29,7 @@ public static class GameCapture
     // better at the game's own size than at the reference's: the digits of the explosives
     // counter (Runes.ExplosivesReader), which the game draws anew for every window height.
     // Null with a capture of a part.
-    public sealed record Frame(Mat Image, Box ScreenBounds, (int X, int Y)? Pointer = null, double Scale = 1, double Popup = GameConfig.StandardPopup, string Language = GameLanguage.English, string TextSize = GameConfig.StandardTextSize, Mat? Native = null) : IDisposable
+    public sealed record Frame(Mat Image, Box ScreenBounds, (int X, int Y)? Pointer = null, double Scale = 1, double Popup = GameConfig.StandardPopup, string Language = GameLanguage.Default, string TextSize = GameConfig.StandardTextSize, Mat? Native = null) : IDisposable
     {
         public void Dispose()
         {
@@ -39,7 +39,7 @@ public static class GameCapture
     }
 
     // The client area as it is on the screen, with the pointer on it: what the diagnosis saves.
-    public sealed record Shot(Mat Picture, (int X, int Y)? Pointer, double Popup = GameConfig.StandardPopup, string Language = GameLanguage.English, string TextSize = GameConfig.StandardTextSize) : IDisposable
+    public sealed record Shot(Mat Picture, (int X, int Y)? Pointer, double Popup = GameConfig.StandardPopup, string Language = GameLanguage.Default, string TextSize = GameConfig.StandardTextSize) : IDisposable
     {
         public void Dispose() => Picture.Dispose();
     }
@@ -86,7 +86,7 @@ public static class GameCapture
     // area: only this part of the reference picture is wanted; the rest of the frame stays
     // black. Taking a part is what makes the glance cheap enough to run many times a second
     // (measured at 2560×1440: the whole picture 22 ms, a part 8 ms).
-    public static Frame? Capture(nint window, Box? area = null, double popup = GameConfig.StandardPopup, string language = GameLanguage.English, string textSize = GameConfig.StandardTextSize) =>
+    public static Frame? Capture(nint window, Box? area = null, double popup = GameConfig.StandardPopup, string language = GameLanguage.Default, string textSize = GameConfig.StandardTextSize) =>
         Capture(window, area, popup, language, textSize, gameWindow: false, out _);
 
     // gameWindow: the picture from the window itself (WindowCapture) instead of the screen;
@@ -228,11 +228,11 @@ public static class GameCapture
 
     // A stored picture of the client area as a capture would give it (tests, golden-master
     // check, preview): the same way through GameView as the live capture takes.
-    public static Frame Stored(Mat client, (int X, int Y)? pointer = null, Box? area = null, double popup = GameConfig.StandardPopup, string language = GameLanguage.English, string textSize = GameConfig.StandardTextSize)
+    public static Frame Stored(Mat client, (int X, int Y)? pointer = null, Box? area = null, double popup = GameConfig.StandardPopup, string language = GameLanguage.Default, string textSize = GameConfig.StandardTextSize)
     {
         var view = GameView.Of(client.Width, client.Height);
         var native = area is null ? new Mat(client, view.Game).Clone() : null;
-        return new Frame(view.Read(client, area), new Box(view.Game.X, view.Game.Y, view.Game.Width, view.Game.Height), view.Point(pointer), view.Scale, popup, language, textSize, native);
+        return new Frame(view.Read(client, area), new Box(view.Game.X, view.Game.Y, view.Game.Width, view.Game.Height), view.Point(pointer), view.Scale, popup, GameLanguage.IsKoreanOnly ? GameLanguage.Korean : language, textSize, native);
     }
 
     [StructLayout(LayoutKind.Sequential)]

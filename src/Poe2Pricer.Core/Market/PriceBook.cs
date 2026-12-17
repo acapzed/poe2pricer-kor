@@ -89,7 +89,7 @@ public sealed class PriceBook(string league)
     // the English name the price stands under. Compared are the names with a price only, in
     // whatever language — about a thousand, never the whole table of the game's names. A name
     // that two priced items share in that language names neither.
-    public (string Name, Price Price)? Match(string text, string language = GameLanguage.English)
+    public (string Name, Price Price)? Match(string text, string language = GameLanguage.Default)
     {
         static string Digits(string s) => new(s.Where(char.IsDigit).ToArray());
         string Fold(string s) => new(s.Replace('’', '\'').ToLowerInvariant().Where(c => char.IsLetterOrDigit(c) || c == '\'').ToArray());
@@ -98,7 +98,7 @@ public sealed class PriceBook(string league)
             return null;
         string? best = null;
         int bestDistance = int.MaxValue;
-        foreach (var (shown, name) in NamesIn(language))
+        foreach (var (shown, name) in NamesIn(GameLanguage.IsKoreanOnly ? GameLanguage.Korean : language))
         {
             var other = Fold(shown);
             if (Math.Abs(other.Length - key.Length) > Math.Max(1, key.Length / Tuning.Labels.EditsPerLetters))

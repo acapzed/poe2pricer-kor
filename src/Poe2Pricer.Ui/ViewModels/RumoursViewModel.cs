@@ -13,13 +13,14 @@ public sealed class RumoursViewModel : ObservableObject
 {
     private RumourBook book;
     private string source = "";
+    private bool available = true;
 
     public RumoursViewModel(RumourBook book)
     {
         this.book = book;
-        ReloadCommand = new RelayCommand(() => Reload?.Invoke());
-        AddRowCommand = new RelayCommand(AddRow);
-        RemoveRowCommand = new RelayCommand<RumourRowViewModel>(row => Rows.Remove(row!), row => row is { Custom: true });
+        ReloadCommand = new RelayCommand(() => { if (Available) Reload?.Invoke(); }, () => Available);
+        AddRowCommand = new RelayCommand(AddRow, () => Available);
+        RemoveRowCommand = new RelayCommand<RumourRowViewModel>(row => { if (Available && row is { Custom: true }) Rows.Remove(row); }, row => Available && row is { Custom: true });
         Fill();
         Weights = new ObservableCollection<TierWeightViewModel>(RumourBook.Ratings.Select(t => new TierWeightViewModel(t, book.Weights.Of(t))));
         // The source line in the new language; the rows stay (what was typed must not go).
@@ -30,6 +31,19 @@ public sealed class RumoursViewModel : ObservableObject
     public ObservableCollection<TierWeightViewModel> Weights { get; }
 
     public ObservableCollection<RumourRowViewModel> Rows { get; } = [];
+    public bool Available
+    {
+        get => available;
+        set
+        {
+            if (!SetProperty(ref available, value))
+                return;
+            ReloadCommand.NotifyCanExecuteChanged();
+            AddRowCommand.NotifyCanExecuteChanged();
+            RemoveRowCommand.NotifyCanExecuteChanged();
+        }
+    }
+
     public IRelayCommand ReloadCommand { get; }
     public IRelayCommand AddRowCommand { get; }
 
@@ -81,6 +95,8 @@ public sealed class RumoursViewModel : ObservableObject
     // Returns why they did not reach the file, if they did not; they count either way.
     public Told? Save()
     {
+        if (!Available)
+            return null;
         var notWritten = book.SetOwn(Rows.Select(r => r.Read()).OfType<Rumour>().ToList());
         // A weight that is not a number: the ratings are saved, the weights stay as they were,
         // the field turns red and the status line says so.
@@ -103,6 +119,8 @@ public sealed class RumoursViewModel : ObservableObject
     // built anew from the book, so what was typed so far is kept.
     private void AddRow()
     {
+        if (!Available)
+            return;
         Rows.Add(new RumourRowViewModel(new Rumour("", "", "", "", Custom: true)));
         RowAdded?.Invoke();
     }

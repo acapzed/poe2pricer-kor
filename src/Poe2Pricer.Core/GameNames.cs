@@ -29,6 +29,11 @@ public static class GameNames
         }
     }
 
+    // Korean OCR sometimes splits the syllables into separate words. Compose Unicode and
+    // ignore spacing/punctuation, but retain numbers (different gem levels, quantities, tiers).
+    public static string KoreanKey(string text) =>
+        new(text.Normalize(System.Text.NormalizationForm.FormKC).ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+
     // The item's name as the client of this language shows it; without an entry, the English one
     // (many names are the same in both).
     public static string In(string language, string english) =>

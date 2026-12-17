@@ -1,5 +1,27 @@
 # poe2pricer
 
+## 한국어 전용판
+
+Path of Exile 2 한국어 클라이언트용 비공식 오버레이입니다. 한국어 UI와 Windows 한국어 OCR로 의식 보상·탐험 잔류물·일반 보관함의 시세를 표시하고 탐험 룬을 지원합니다. 섬 소문, 경로석·서판 전용 조회, Alt+D는 비활성화되어 있습니다. 게임 화면은 한국어로 설정해 주세요.
+
+Windows x64 포터블 ZIP 전체를 풀고 폴더 안의 **poe2pricer.exe**를 실행하세요. EXE, DLL 및 데이터 폴더를 함께 보관해야 합니다. .NET 런타임은 포함되며, Windows의 한국어 광학 문자 인식(OCR) 기능은 별도로 필요합니다. 다른 poe2pricer가 실행 중이면 먼저 종료하세요.
+
+이 프로젝트는 Grinding Gear Games와 제휴하지 않았으며 공식 승인을 받은 제품이 아닙니다. [GGG 개발자 문서](https://www.pathofexile.com/developer/docs)는 화면·클립보드 읽기를 수동 키 입력 한 번당 한 번으로 제한합니다. 이 버전의 기존 자동 감지·반복 캡처는 해당 조건과 충돌할 수 있습니다. 아래는 원본의 다국어 문서이며 한국어 전용판에 없는 기능도 포함합니다.
+
+<details><summary>한국어 전용판 빌드와 테스트</summary>
+
+Windows x64에서 global.json이 지정한 .NET SDK를 사용합니다.
+
+```powershell
+dotnet publish src/Poe2Pricer.App -c Release -r win-x64 --self-contained true -p:KoreanOnly=true -p:RestoreLockedMode=true -o release/poe2pricer-ko-win-x64
+dotnet run --project tools/KoreanSmoke -c Release -p:KoreanOnly=true -- data work/ko-smoke-output
+```
+
+한국어 스모크 테스트는 합성 화면과 고정 시세를 사용해 실제 WinRT OCR과 수량·가격 계산을 검증합니다. 사전과 옵션 용어의 출처는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요.
+</details>
+
+---
+
 Price overlay for Path of Exile 2. It reads the picture of the game window and writes prices
 from poe.ninja next to what it recognises. It presses no keys, clicks nothing and sends nothing
 about you anywhere. What it does request: prices from poe.ninja and the item images they refer

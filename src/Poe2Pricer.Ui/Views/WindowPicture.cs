@@ -37,7 +37,7 @@ public static class WindowPicture
         Bound(host);
         host.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var size = window.Fitted(host.DesiredSize, room);
-        tabs.SelectedIndex = tab;
+        window.SelectTab(tab);
         Bound(host);
         // The warnings above the foot wrap at the width of the window and then need more
         // height than they asked for without a limit; the window itself grows by the

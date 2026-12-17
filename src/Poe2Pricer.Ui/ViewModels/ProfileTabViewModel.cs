@@ -11,8 +11,7 @@ namespace Poe2Pricer.Ui.ViewModels;
 
 // A mod in the lists of the Waystones and Tablets tabs: prefix or suffix, its text as the
 // game writes it (ModText, English: the name a profile keeps), the span of its number; Text is
-// the line shown in the list, in the words of the game client (Shown, German for a German
-// client: the list says what the tooltip says).
+// the line shown in the list, in the words of the game client (Shown: the list says what the tooltip says).
 public sealed record ModChoice(string Kind, string ModText, bool HasValue, int? Min, int? Max, string? Shown = null)
 {
     public string Text => (Kind == "prefix" ? "P · " : "S · ") + (Shown ?? ModText) + (HasValue ? $"  ({Min}–{Max})" : "");
@@ -23,11 +22,17 @@ public sealed record ModChoice(string Kind, string ModText, bool HasValue, int? 
 
     private static readonly IReadOnlyList<ModChoice> WaystonesDe = Ordered(WaystoneMods.All.Select(m => new ModChoice(m.Kind, m.Text, m.HasValue, m.Min, m.Max, m.De)));
 
-    public static IReadOnlyList<ModChoice> ForWaystones(string language) => language == GameLanguage.German ? WaystonesDe : Waystones;
+    private static readonly IReadOnlyList<ModChoice> WaystonesKo = Ordered(WaystoneMods.All.Select(m => new ModChoice(m.Kind, m.Text, m.HasValue, m.Min, m.Max, m.Ko)));
+    public static IReadOnlyList<ModChoice> ForWaystones(string language) => language switch
+    {
+        GameLanguage.German => WaystonesDe,
+        GameLanguage.Korean => WaystonesKo,
+        _ => Waystones,
+    };
 
     // The lines a tablet of this kind can carry: the generic ones and the kind's own.
     public static IReadOnlyList<ModChoice> Tablets(TabletKind kind, string language = GameLanguage.English) =>
-        Ordered(TabletMods.For(kind).Select(m => new ModChoice(m.Kind, m.Text, m.HasValue, m.Min, m.Max, language == GameLanguage.German ? m.De : null)));
+        Ordered(TabletMods.For(kind).Select(m => new ModChoice(m.Kind, m.Text, m.HasValue, m.Min, m.Max, language switch { GameLanguage.German => m.De, GameLanguage.Korean => m.Ko, _ => null })));
 
     private static ModChoice[] Ordered(IEnumerable<ModChoice> choices) => choices.OrderBy(c => c.Kind == "prefix" ? 0 : 1).ThenBy(c => c.Shown ?? c.ModText).ToArray();
 }
@@ -344,15 +349,15 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
             if (row is not null && Groups.FirstOrDefault(g => g.Rules.Contains(row)) is { } group)
                 group.Rules.Remove(row);
         });
-        SaveProfileCommand = new RelayCommand(() => SaveProfile());
+        SaveProfileCommand = new RelayCommand(() => SaveProfile(), () => Available);
         CopyCommand = new RelayCommand(() =>
         {
-            if (Search.Length == 0)
+            if (!Available || Search.Length == 0)
                 return;
             (CopyToClipboard ?? (text => System.Windows.Clipboard.SetText(text)))(Search);
             Report(new(Texts.Get("WaystoneSearchCopied")));
-        });
-        PriceCommand = new AsyncRelayCommand(PriceAsync, () => !pricing);
+        }, () => Available);
+        PriceCommand = new AsyncRelayCommand(PriceAsync, () => Available && !pricing);
         Groups.CollectionChanged += (_, _) => Changed();
         Texts.Changed += Reworded;
     }
@@ -480,16 +485,30 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
         {
             if (value == gameLanguage)
                 return;
+            bool wasAvailable = Available;
             gameLanguage = value;
+            if (wasAvailable != Available)
+            {
+                // A retry or answer from the previous mode must not restore a disabled price.
+                ++shownProfile;
+                priceTimer?.Dispose();
+                priceTimer = null;
+                SaveProfileCommand.NotifyCanExecuteChanged();
+                CopyCommand.NotifyCanExecuteChanged();
+                PriceCommand.NotifyCanExecuteChanged();
+                ShowPrice();
+            }
             // The mod lists in the new words; each row keeps its mod and what was entered (review
             // before 1.2.0: rebuilt rows lost an empty row, a minimum not yet a number and the price).
             foreach (var group in Groups)
                 foreach (var row in group.Rules)
                     row.Reword(Choices);
             ClientWorded();
-            Search = BuildSearch(Profile());
+            Search = Available ? BuildSearch(Profile()) : "";
         }
     }
+
+    protected bool Available => Core.GameLanguage.SupportsDetailedPanels(gameLanguage);
 
     // A change of the game client's language (not the window's, Reworded) for what else the
     // tab shows in the client's words: the kinds of tablets.
@@ -628,7 +647,7 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
         if (Loading)
             return;
         Store();
-        Search = BuildSearch(Profile());
+        Search = Available ? BuildSearch(Profile()) : "";
         ShowPrice();
     }
 
@@ -636,7 +655,7 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
     // profile (a kind of tablet just looked at has none yet).
     protected void Refresh()
     {
-        Search = BuildSearch(Profile());
+        Search = Available ? BuildSearch(Profile()) : "";
         ShowPrice();
     }
 
@@ -648,7 +667,7 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
 
     private void ShowPrice()
     {
-        if (asked.TryGetValue(Profile(), out var known))
+        if (Available && asked.TryGetValue(Profile(), out var known))
         {
             ProfilePrice = known?.Price ?? "–";
             ProfilePriceIcon = known is { } q ? IconFor?.Invoke(q.Unit) : null;
@@ -657,7 +676,7 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
         }
         ProfilePrice = "";
         ProfilePriceIcon = null;
-        ProfilePriceNote = Texts.Get("ProfilePriceAsk");
+        ProfilePriceNote = Available ? Texts.Get("ProfilePriceAsk") : "";
         OnPropertyChanged(nameof(ProfilePriceIcon));
     }
 
@@ -665,6 +684,8 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
     // false: nothing was written (a field holds no number, or the file could not be written).
     private bool SaveProfile()
     {
+        if (!Available)
+            return false;
         var (valid, settings) = Current();
         if (!valid)
         {
@@ -678,6 +699,8 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
     // not be written (the status line says why).
     protected bool Persist(TSettings settings, string? told = null)
     {
+        if (!Available)
+            return false;
         try
         {
             store?.Invoke(settings);
@@ -707,7 +730,7 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
 
     // Before the program ends: true, go ahead (saved, thrown away, or nothing to save);
     // false, the program stays (cancelled, or the save failed).
-    public bool Quitting() => ShownName is not { } name || Leave(name, AskQuit);
+    public bool Quitting() => !Available || ShownName is not { } name || Leave(name, AskQuit);
 
     // What was saved last (this tab's ✓ or the settings' Save): the profiles changes are
     // measured against.
@@ -768,7 +791,7 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
 
     private async Task PriceAsync()
     {
-        if (PriceLookup is null || pricing)
+        if (!Available || PriceLookup is null || pricing)
             return;
         if (PricesReady is { } ready && !ready())
         {
@@ -786,11 +809,13 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
         try
         {
             var answer = await PriceLookup(profile);
+            if (!Available)
+                return;
             Log?.Invoke(answer is { } got ? $"profile price: {got.Price} {got.Unit}, {got.Listings} listings" : "profile price: none");
             string when = Clock.GetLocalNow().ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
             asked[profile] = answer is { } q ? (q.Price, q.Unit, q.Listings, when) : null;
             // Another profile came meanwhile: its own price (or the hint) stays.
-            if (shown != shownProfile)
+            if (!Available || shown != shownProfile)
                 return;
             ShowPrice();
         }
@@ -799,7 +824,7 @@ public abstract class ProfileTabViewModel<TProfile, TSettings> : ObservableObjec
             // Not asked (the site's limit, no rates yet) or failed: the reason instead of a
             // price, nothing kept.
             Log?.Invoke("profile price: " + e.Message);
-            if (shown != shownProfile)
+            if (!Available || shown != shownProfile)
                 return;
             ProfilePrice = "–";
             ProfilePriceIcon = null;

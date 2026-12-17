@@ -11,7 +11,12 @@ namespace Poe2Pricer.Core;
 // between thousands ("{0:N0}").
 public static class Texts
 {
+#if KOREAN_ONLY
+    public const string Default = "ko";
+#else
     public const string Default = "en";
+#endif
+    public const string UiDefaultVariable = "POE2PRICER_UI_DEFAULT";
 
     private static readonly ResourceManager Resources = new("Poe2Pricer.Core.Languages.Strings", typeof(Texts).Assembly);
     private static CultureInfo culture = CultureInfo.GetCultureInfo(Default);
@@ -20,7 +25,11 @@ public static class Texts
     public static string DecimalSeparator => culture.NumberFormat.NumberDecimalSeparator;
 
     // The languages there is a file for; the first is the main language.
-    public static IReadOnlyList<string> Languages { get; } = [Default, "de", "ru"];
+#if KOREAN_ONLY
+    public static IReadOnlyList<string> Languages { get; } = Array.AsReadOnly(new[] { Default });
+#else
+    public static IReadOnlyList<string> Languages { get; } = [Default, "de", "ru", "ko"];
+#endif
 
     // The window shows its texts anew; a status line already written stays as it is.
     public static event Action? Changed;
@@ -65,16 +74,23 @@ public static class Texts
     // Keep _other for the many form so the existing English/German keys stay unchanged.
     private static string CountForm(CultureInfo language, int count)
     {
+#if KOREAN_ONLY
+        return count == 1 ? "_one" : "_other";
+#else
         if (language.TwoLetterISOLanguageName != "ru")
             return count == 1 ? "_one" : "_other";
         long n = Math.Abs((long)count);
         if (n % 10 == 1 && n % 100 != 11)
             return "_one";
         return n % 10 is >= 2 and <= 4 && n % 100 is not (>= 12 and <= 14) ? "_few" : "_other";
+#endif
     }
 
     private static CultureInfo Culture(string language)
     {
+#if KOREAN_ONLY
+        return culture;
+#else
         try
         {
             return CultureInfo.GetCultureInfo(language);
@@ -83,13 +99,19 @@ public static class Texts
         {
             return CultureInfo.GetCultureInfo(Default);
         }
+        #endif
     }
 
     // The same text in the main language, whatever language is chosen: for the log.
     public static string English(string key, params object?[] args)
     {
+#if KOREAN_ONLY
+        // Keep stable diagnostic keys without shipping a second human-facing language.
+        return args.Length == 0 ? key : key + ": " + string.Join(", ", args.Select(a => Convert.ToString(a, CultureInfo.InvariantCulture)));
+#else
         var english = CultureInfo.GetCultureInfo(Default);
         return Resources.GetString(key, english) is { } text ? (args.Length == 0 ? text : string.Format(english, text, args)) : $"[{key}]";
+#endif
     }
 
     private const string KeyEntry = "poe2pricer.text";

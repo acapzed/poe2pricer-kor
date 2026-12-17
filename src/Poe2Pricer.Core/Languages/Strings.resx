@@ -858,8 +858,14 @@ What GGG has said about third-party tools, with the sources, and what that means
   <data name="ModUnknown" xml:space="preserve">
     <value>The mod "{0}" is no longer in the game's list; its row stays empty. Choose it anew and save.</value>
   </data>
+  <data name="GameOcrMissing" xml:space="preserve">
+    <value>Windows OCR for {0} is not installed. Item artwork can still be recognized, but text cannot.</value>
+  </data>
+  <data name="GameKoreanPartial" xml:space="preserve">
+    <value>Island Rumours and Waystone and Tablet features are disabled for the Korean game client. Your saved settings are kept.</value>
+  </data>
   <data name="GameLanguageNotRead" xml:space="preserve">
-    <value>Game language "{0}" is not read: prices need the English or German game client.</value>
+    <value>Game language "{0}" is not read: use English, German, or Korean (partial support).</value>
   </data>
   <data name="SwitchRumours" xml:space="preserve">
     <value>Expedition (Rumours)</value>

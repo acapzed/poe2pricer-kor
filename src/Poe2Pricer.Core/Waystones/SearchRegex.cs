@@ -46,7 +46,15 @@ public static partial class SearchRegex
 
     private static readonly Wording English = new(Labels, Pool, m => m.Text), German = new(LabelsDe, PoolDe, m => m.De ?? m.Text);
 
-    private static Wording In(string language) => language == GameLanguage.German ? German : English;
+    private static readonly Wording Korean = new(KoreanTooltip.WaystoneLabels,
+        [.. KoreanTooltip.WaystoneLabels, .. WaystoneMods.All.Select(m => m.Ko).OfType<string>()], m => m.Ko ?? m.Text);
+
+    private static Wording In(string language) => language switch
+    {
+        GameLanguage.German => German,
+        GameLanguage.Korean => Korean,
+        _ => English,
+    };
 
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
@@ -63,7 +71,15 @@ public static partial class SearchRegex
         // lines in a mixed tab too (review before 1.2.0). A minimum above the maximum counts as
         // the other way round.
         int low = profile.TierMin ?? 1, high = profile.TierMax ?? 16;
-        terms.Add(Quote(NumberAnchor(w.Labels[0], w.Pool) + Range(Math.Min(low, high), Math.Max(low, high)) + @"\)"));
+        string tier = Range(Math.Min(low, high), Math.Max(low, high));
+        if (language == GameLanguage.Korean)
+        {
+            if (profile.RulesOf(GroupKind.And, GroupKind.Or, GroupKind.Not).Any(r => r.Mod is { Ko: null }))
+                return "";
+            terms.Add(Quote(@"경로석\s*\(" + tier + @"등급\)"));
+        }
+        else
+            terms.Add(Quote(NumberAnchor(w.Labels[0], w.Pool) + tier + @"\)"));
         if (profile.RevivesMin is not null || profile.RevivesMax is not null)
             terms.Add(Quote(NumberAnchor(w.Labels[1], w.Pool) + Range(profile.RevivesMin ?? 0, profile.RevivesMax ?? 9) + "$"));
         foreach (var (label, minimum) in Summary(w.Labels, profile.ItemRarity, profile.PackSize, profile.MonsterRarity, profile.Effectiveness, profile.DropChance))

@@ -247,7 +247,7 @@ public sealed class WindowsGameScreen : IGameScreen, IDisposable
 }
 
 // A fixed picture of the game, always in front: the golden-master check and --render.
-public sealed class StillScreen(OpenCvSharp.Mat image, (int X, int Y)? pointer = null, double popup = GameConfig.StandardPopup, string language = GameLanguage.English, string textSize = GameConfig.StandardTextSize) : IGameScreen
+public sealed class StillScreen(OpenCvSharp.Mat image, (int X, int Y)? pointer = null, double popup = GameConfig.StandardPopup, string language = GameLanguage.Default, string textSize = GameConfig.StandardTextSize) : IGameScreen
 {
     public bool InFront => true;
 

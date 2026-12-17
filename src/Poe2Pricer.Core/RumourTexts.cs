@@ -87,14 +87,64 @@ public static class RumourTexts
         ["Sulphite!"] = "Verbrannte Sandbank",
     };
 
+
+    // Korean in-game strings from the same 20 map pages linked by both localized tables:
+    // https://poe2db.tw/kr/Island_Rumours and https://poe2db.tw/us/Island_Rumours.
+    // English game text remains the stable lookup side, not a machine-translated rating key.
+    public static readonly IReadOnlyDictionary<string, RumourText> Korean = new Dictionary<string, RumourText>
+    {
+        ["All that glitters..."] = new("반짝인다고 다 좋은 것은 아니다...", "조난자"),
+        ["Almost paradise."] = new("가히 낙원이라 부를 만한 곳.", "때묻지 않은 낙원"),
+        ["A good fellow..."] = new("선량한 자...", "한 순간의 선"),
+        ["Reflective waters..."] = new("반사하는 물...", "분열된 호수"),
+        ["Crazed Chieftain..."] = new("미쳐버린 부족장...", "비취 군도"),
+        ["Somethin' fishy..."] = new("무언가 수상하다...", "불모의 산호섬"),
+        ["End of the circle..."] = new("순환의 끝...", "뻗어 가는 밀림"),
+        ["The last to fall..."] = new("최후의 보루...", "음울한 낭떠러지"),
+        ["Stardrinker..."] = new("별 흡수자...", "외딴 사원"),
+        ["Origin of the fall..."] = new("몰락의 기원...", "후미진 섬"),
+        ["Nothin' to drink..."] = new("흡수할 것이 없다...", "고인 분지"),
+        ["Unknown ruins..."] = new("알려지지 않은 유적...", "파헤쳐진 폐허"),
+        ["It's dry at least..."] = new("적어도 축축하지는 않다...", "진창이 된 고랑"),
+        ["Fallen stars..."] = new("떨어진 별...", "무너진 하늘의 황야"),
+        ["Endless cliffs..."] = new("끝없는 계곡...", "바위투성이 반도"),
+        ["Warm but risky..."] = new("따뜻하지만 위험하다...", "풀이 뜯긴 프레리"),
+        ["Bleak and awful..."] = new("음산하고 끔찍한 곳...", "표백된 모래톱"),
+        ["Wild roaming free..."] = new("자유로이 활보하는 야생...", "우거진 섬"),
+        ["Cold as ice..."] = new("얼음장처럼 추운 곳...", "차디찬 절벽"),
+        ["Sulphite!"] = new("아황산염!", "그을린 암초"),
+    };
+
+    private static readonly ILookup<string, RumourText> KoreanIndex =
+        All.ToLookup(t => KoreanKey(Korean[t.Text].Text));
+
+    // Strip only an exact label and ignore spacing/punctuation. No partial, phonetic or
+    // fuzzy match: a damaged clue must never pick a different island's rating.
+    public static string KoreanKey(string text)
+    {
+        const string prefix = "섬의소문";
+        string key = GameNames.KoreanKey(text);
+        return key.StartsWith(prefix, StringComparison.Ordinal) ? key[prefix.Length..] : key;
+    }
+
+    public static RumourText? MatchKorean(string text)
+    {
+        var matches = KoreanIndex[KoreanKey(text)].Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
+
     // Rumour and island as the client of this language names them, for the table the overlay
     // draws beside the panel (it follows the game's language, not the program window's);
     // null: as the rumour table has them (English).
-    public static (string Rumour, string Island)? Shown(string language, string english) =>
-        language == GameLanguage.German && German.TryGetValue(english, out var rumour) ? (rumour, GermanIslands[english]) : null;
+    public static (string Rumour, string Island)? Shown(string language, string english) => GameLanguage.Known(language) switch
+    {
+        GameLanguage.German when German.TryGetValue(english, out var rumour) => (rumour, GermanIslands[english]),
+        GameLanguage.Korean when Korean.TryGetValue(english, out var rumour) => (rumour.Text, rumour.Island),
+        _ => null,
+    };
 
     // The texts as the client of this language writes them, each with the English text it
     // stands for. A language without texts of its own: the English ones.
     public static IReadOnlyList<(string Shown, string English)> In(string language) =>
-        language == GameLanguage.German ? All.Select(t => (German[t.Text], t.Text)).ToArray() : All.Select(t => (t.Text, t.Text)).ToArray();
+        All.Select(t => (Shown(language, t.Text)?.Rumour ?? t.Text, t.Text)).ToArray();
 }

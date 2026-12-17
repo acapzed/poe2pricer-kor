@@ -30,7 +30,18 @@ public static class TabletSearch
     private static readonly Wording English = new(Labels, Pool, k => k.Name, k => k.Implicit[0], m => m.Text, " use"),
         German = new(LabelsDe, PoolDe, k => k.De ?? k.Name, k => (k.ImplicitDe ?? k.Implicit)[0], m => m.De ?? m.Text, " Nutz");
 
-    private static Wording In(string language) => language == GameLanguage.German ? German : English;
+    private static readonly Wording Korean = new(KoreanTooltip.TabletLabels,
+        [.. KoreanTooltip.TabletLabels, .. TabletMods.Kinds.Select(k => k.Ko).OfType<string>(),
+            .. TabletMods.Kinds.Select(k => k.ImplicitKo?.FirstOrDefault()).OfType<string>(),
+            .. TabletMods.All.Select(m => m.Ko).OfType<string>()],
+        k => k.Ko ?? k.Name, k => k.ImplicitKo?.FirstOrDefault() ?? k.Implicit[0], m => m.Ko ?? m.Text, "회");
+
+    private static Wording In(string language) => language switch
+    {
+        GameLanguage.German => German,
+        GameLanguage.Korean => Korean,
+        _ => English,
+    };
 
     public static string Build(TabletProfile profile) => Build(profile, GameLanguage.English);
 
@@ -41,8 +52,10 @@ public static class TabletSearch
         var terms = new List<string>();
         if (profile.KindOf() is { } kind)
             terms.Add(SearchRegex.Quote(w.Kind(kind)));
+        if (language == GameLanguage.Korean && profile.RulesOf(GroupKind.And, GroupKind.Or, GroupKind.Not).Any(r => r.Mod is { Ko: null }))
+            return "";
         if (profile.UsesMin is { } uses)
-            terms.Add(SearchRegex.Quote("^" + SearchRegex.AtLeast(uses, 10) + w.Uses));
+            terms.Add(SearchRegex.Quote((language == GameLanguage.Korean ? @"잔여\s*사용\s*횟수\s*" : "^") + SearchRegex.AtLeast(uses, 10) + w.Uses));
         var paired = profile.Groups.Paired();
         terms.AddRange(profile.Groups.SearchTerms((r, withMinimum) => r.Mod is { } mod ? Pattern(mod, withMinimum ? r.Min : null, w, withTwin: !paired.Contains(r)) : null));
         return string.Join(" ", terms);

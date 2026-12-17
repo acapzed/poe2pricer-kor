@@ -934,4 +934,7 @@
   <data name="RunesNotSaved" xml:space="preserve">
     <value>Не удалось записать классы рун: {0}</value>
   </data>
+  <data name="GameKoreanPartial" xml:space="preserve">
+    <value>При корейском языке игры отключены слухи об островах и функции путевых камней и табличек. Сохранённые настройки не меняются.</value>
+  </data>
 </root>

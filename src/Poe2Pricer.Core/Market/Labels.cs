@@ -57,13 +57,15 @@ public static class Labels
     // recipes, Expedition2Recipes).
     private static readonly (string Language, string[] Words, string Note)[] FixedNotes =
     [
+#if !KOREAN_ONLY
         (GameLanguage.English, ["unique", "belt"], "Headhunter!"),
         (GameLanguage.English, ["random", "currency"], "5 Mirrors"),
         (GameLanguage.German, ["einzigartig", "gürtel"], "Kopfjäger!"),
         (GameLanguage.German, ["zufällig", "währung"], "5 Spiegel"),
+#endif
     ];
 
-    public static string? Fixed(string rowText, string language = GameLanguage.English)
+    public static string? Fixed(string rowText, string language = GameLanguage.Default)
     {
         var text = rowText.ToLowerInvariant();
         return FixedNotes.FirstOrDefault(f => f.Language == language && f.Words.All(text.Contains)).Note;
@@ -84,7 +86,7 @@ public static class Labels
     // whole: the list as far as it has been seen (RemnantList). The top price holds for all of
     // it; when the best reward is scrolled out of view, nothing in view is green and an arrow
     // with its price stands at the list's upper or lower edge.
-    public static Label[] ForRows(IEnumerable<RemnantRow> rows, RemnantWindow window, PriceBook prices, decimal floorDivine, IEnumerable<Box>? tooltips = null, RemnantList? whole = null, string language = GameLanguage.English, string unit = "ex")
+    public static Label[] ForRows(IEnumerable<RemnantRow> rows, RemnantWindow window, PriceBook prices, decimal floorDivine, IEnumerable<Box>? tooltips = null, RemnantList? whole = null, string language = GameLanguage.Default, string unit = "ex")
     {
         var labels = new List<(Label Label, decimal Divine)>();
         var covers = (tooltips ?? []).ToArray();

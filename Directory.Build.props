@@ -20,4 +20,8 @@
          restores in locked mode as well. A plain build stays framework-dependent. -->
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(KoreanOnly)' == 'true'">
+    <DefineConstants>$(DefineConstants);KOREAN_ONLY</DefineConstants>
+    <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>
+  </PropertyGroup>
 </Project>

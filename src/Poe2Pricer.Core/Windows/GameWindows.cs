@@ -137,7 +137,11 @@ public sealed class GameWindows(IReadOnlyList<IGameWindow> all)
     public static GameWindows Standard(Pipeline pipeline, Market.ITradePrices? tradePrices = null, Runes.RuneChain? chain = null)
     {
         var tooltips = new TooltipGameWindow(pipeline, tradePrices);
+#if KOREAN_ONLY
+        return new([new FavoursGameWindow(pipeline), new StashGameWindow(pipeline, tooltips), new RemnantGameWindow(pipeline, chain ?? new Runes.RuneChain())]);
+#else
         return new([new FavoursGameWindow(pipeline), new StashGameWindow(pipeline, tooltips), new RemnantGameWindow(pipeline, chain ?? new Runes.RuneChain()), new RumourGameWindow(pipeline), tooltips]);
+#endif
     }
 
     // The first wanted window on the frame.

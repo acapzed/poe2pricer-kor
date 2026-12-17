@@ -21,6 +21,7 @@ public sealed class MainViewModel : ObservableObject
     private string hiddenHint;
     private readonly Action<string> storeLanguage;
     private LanguageChoice language;
+    private string gameLanguage = Core.GameLanguage.English;
 
     // store: writes the settings; the tests pass their own, the program writes settings.json.
     // storeLanguage: writes the chosen language at once; the program writes it into
@@ -32,7 +33,7 @@ public sealed class MainViewModel : ObservableObject
     // runes: the runes of the remnant list for the Runes tab; null: the tab stays empty.
     public MainViewModel(Settings settings, IEnumerable<string> leagues, RumourBook rumours, Action<Settings>? store = null, Action<string>? storeLanguage = null, TimeProvider? clock = null, Action<Core.Waystones.WaystoneSettings>? storeWaystones = null, Action<Core.Tablets.TabletSettings>? storeTablets = null, Action<string>? storeHiddenHint = null, Core.Runes.RuneBook? runes = null)
     {
-        this.storeLanguage = storeLanguage ?? (code => (Core.Settings.Load() with { Language = code }).Save());
+        this.storeLanguage = storeLanguage ?? (code => (Core.Settings.LoadForSave() with { Language = code, LanguageSelected = true }).Save());
         this.storeHiddenHint = storeHiddenHint ?? (hint => (Core.Settings.LoadForSave() with { HiddenHint = hint }).Save());
         hiddenHint = settings.HiddenHint;
         CloseHintCommand = new RelayCommand<string>(CloseHint);
@@ -47,8 +48,11 @@ public sealed class MainViewModel : ObservableObject
                 (store ?? (s => s.Save()))(next);
                 // The tabs' profiles are saved with it: changes are measured from here. (Called
                 // on a save, long after the constructor has set both tabs.)
-                Waystones?.Accept(next.Waystones);
-                Tablets?.Accept(next.Tablets);
+                if (DetailedPanelsAvailable)
+                {
+                    Waystones?.Accept(next.Waystones);
+                    Tablets?.Accept(next.Tablets);
+                }
                 var notSaved = Rumours.Save();
                 var runesNotSaved = Runes.Save();
                 // Written anew: what could not be read at the start is no longer the matter.
@@ -63,6 +67,8 @@ public sealed class MainViewModel : ObservableObject
         Settings.WaystonesSource = Waystones.Current;
         Tablets = new TabletsViewModel(settings.Tablets, Report, clock, storeTablets ?? (t => (Core.Settings.LoadForSave() with { Tablets = t }).Save()));
         Settings.TabletsSource = Tablets.Current;
+        Waystones.Saved += Settings.PreserveWaystones;
+        Tablets.Saved += Settings.PreserveTablets;
         // "Exit" with a profile not saved in the Waystones or Tablets tab asks first; "Cancel"
         // keeps the program running.
         QuitCommand = new RelayCommand(() =>
@@ -137,19 +143,38 @@ public sealed class MainViewModel : ObservableObject
     // of the tabs). Choosing one counts at once and is saved at once, without "Save": every
     // text of the window follows, the status line with its next message.
     public IReadOnlyList<LanguageChoice> Languages { get; } = Texts.Languages.Select(code => new LanguageChoice(code)).ToArray();
+    public bool ShowLanguagePicker => Languages.Count > 1;
 
     public LanguageChoice Language
     {
         get => language;
         set
         {
-            if (value is null || !SetProperty(ref language, value))
+            if (!ShowLanguagePicker || value is null || !SetProperty(ref language, value))
                 return;
             Texts.Language = value.Code;
             Settings.SetLanguage(value.Code);
             storeLanguage(value.Code);
         }
     }
+
+    // The game client language is independent of the app's selected UI language.
+    public string GameLanguage
+    {
+        get => gameLanguage;
+        set
+        {
+            if (!SetProperty(ref gameLanguage, Core.GameLanguage.Known(value)))
+                return;
+            Settings.DetailedPanelsAvailable = DetailedPanelsAvailable;
+            Rumours.Available = DetailedPanelsAvailable;
+            Waystones.GameLanguage = Tablets.GameLanguage = gameLanguage;
+            Warn("gamepartial", DetailedPanelsAvailable ? null : new("GameKoreanPartial"));
+            OnPropertyChanged(nameof(DetailedPanelsAvailable));
+        }
+    }
+
+    public bool DetailedPanelsAvailable => Core.GameLanguage.SupportsDetailedPanels(gameLanguage);
 
     public SettingsViewModel Settings { get; }
     public RumoursViewModel Rumours { get; }

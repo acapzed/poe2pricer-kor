@@ -55,6 +55,7 @@ public sealed class SettingsViewModel : ObservableObject
     private bool captureGameWindow;
     private bool liveTradePrice;
     private bool checkForUpdates;
+    private bool detailedPanelsAvailable = true;
     private bool floorInvalid;
     private bool intervalInvalid;
     private bool glanceInvalid;
@@ -158,13 +159,26 @@ public sealed class SettingsViewModel : ObservableObject
 
     // The language was chosen and saved by the window's list (MainViewModel): the next save
     // of this page must not write the old one back.
-    public void SetLanguage(string language) => settings = settings with { Language = language };
+    public void SetLanguage(string language) => settings = settings with { Language = language, LanguageSelected = true };
     // Likewise a hint closed with its "✕" (MainViewModel.CloseHint).
     public void SetHiddenHint(string hint) => settings = settings with { HiddenHint = hint };
     public IReadOnlyList<string> Units { get; } = ["ex", "chaos", "div"];
     // The unit prices are written in below one divine (Settings.PriceUnit).
     public IReadOnlyList<string> PriceUnits { get; } = ["ex", "chaos"];
     public IReadOnlyList<AutoSwitchViewModel> Switches { get; }
+    public bool ShowUpstreamUpdates => !GameLanguage.IsKoreanOnly;
+
+    public bool DetailedPanelsAvailable
+    {
+        get => detailedPanelsAvailable;
+        set => SetProperty(ref detailedPanelsAvailable, value);
+    }
+
+    // A profile can also be saved on its own tab. Remember the current saved version so
+    // a Settings save while those tabs are blocked does not restore an older profile.
+    public void PreserveWaystones(Core.Waystones.WaystoneSettings value) => settings = settings with { Waystones = value };
+    public void PreserveTablets(Core.Tablets.TabletSettings value) => settings = settings with { Tablets = value };
+
     public IRelayCommand SaveCommand { get; }
     public IRelayCommand ReloadPricesCommand { get; }
 
@@ -325,7 +339,7 @@ public sealed class SettingsViewModel : ObservableObject
                 OnPropertyChanged(nameof(DiagnoseKey));
                 report(new(Texts.Get("HotkeysSwapped")));
             }
-            else if (Same(value, exactKey) && !Same(before, value))
+            else if (DetailedPanelsAvailable && Same(value, exactKey) && !Same(before, value))
             {
                 exactKey = before;
                 OnPropertyChanged(nameof(ExactKey));
@@ -346,7 +360,7 @@ public sealed class SettingsViewModel : ObservableObject
                 OnPropertyChanged(nameof(ToggleKey));
                 report(new(Texts.Get("HotkeysSwapped")));
             }
-            else if (Same(value, exactKey) && !Same(before, value))
+            else if (DetailedPanelsAvailable && Same(value, exactKey) && !Same(before, value))
             {
                 exactKey = before;
                 OnPropertyChanged(nameof(ExactKey));
@@ -411,13 +425,14 @@ public sealed class SettingsViewModel : ObservableObject
         // A key text that cannot be read is named as it stands, without the message of .NET.
         // The key fields take pressed keys only, so this is a settings file changed by hand.
         // The exact-price key may stay empty: it is then off.
-        if (new[] { ToggleKey, DiagnoseKey, ExactKey }.Where(key => key != ExactKey || ExactKey.Trim().Length > 0).FirstOrDefault(key => !Readable(key)) is { } unknown)
+        if (new[] { ToggleKey, DiagnoseKey }.Concat(DetailedPanelsAvailable && ExactKey.Trim().Length > 0 ? [ExactKey] : []).FirstOrDefault(key => !Readable(key)) is { } unknown)
         {
             report(StatusMessage.Error(Texts.Get("InvalidUnknownKey", unknown.Trim())));
             return false;
         }
-        bool exactOff = ExactKey.Trim().Length == 0;
-        if (HotKey.Parse(ToggleKey) == HotKey.Parse(DiagnoseKey) || !exactOff && (HotKey.Parse(ExactKey) == HotKey.Parse(ToggleKey) || HotKey.Parse(ExactKey) == HotKey.Parse(DiagnoseKey)))
+        string retainedExact = DetailedPanelsAvailable ? ExactKey : HotKey.Shown(settings.ExactKey);
+        bool exactOff = retainedExact.Trim().Length == 0;
+        if (HotKey.Parse(ToggleKey) == HotKey.Parse(DiagnoseKey) || !exactOff && (HotKey.Parse(retainedExact) == HotKey.Parse(ToggleKey) || HotKey.Parse(retainedExact) == HotKey.Parse(DiagnoseKey)))
         {
             report(StatusMessage.Error(Texts.Get("InvalidHotkeysIdentical")));
             return false;
@@ -448,8 +463,8 @@ public sealed class SettingsViewModel : ObservableObject
         Interval = Shown(everyKept);
         Glance = Shown(checkKept);
         Floor = Shown(floorValue);
-        var waystones = WaystonesSource?.Invoke();
-        var tablets = TabletsSource?.Invoke();
+        var waystones = DetailedPanelsAvailable ? WaystonesSource?.Invoke() : null;
+        var tablets = DetailedPanelsAvailable ? TabletsSource?.Invoke() : null;
         if (waystones is { Valid: false } || tablets is { Valid: false })
         {
             // The field marked red stands on another tab: it is named (review before 1.2.0).
@@ -466,18 +481,18 @@ public sealed class SettingsViewModel : ObservableObject
             PriceUnit = PriceUnit,
             StartWithWindows = StartWithWindows,
             ExtendedDiagnostics = ExtendedDiagnostics,
-            TradeInPerson = TradeInPerson,
+            TradeInPerson = DetailedPanelsAvailable ? TradeInPerson : settings.TradeInPerson,
             CaptureGameWindow = CaptureGameWindow,
-            LiveTradePrice = LiveTradePrice,
+            LiveTradePrice = DetailedPanelsAvailable ? LiveTradePrice : settings.LiveTradePrice,
             CheckForUpdates = CheckForUpdates,
             AutoIntervalSeconds = everyKept,
             GlanceIntervalSeconds = checkKept,
             ToggleKey = HotKey.Parse(ToggleKey).Stored,
             DiagnoseKey = HotKey.Parse(DiagnoseKey).Stored,
-            ExactKey = exactOff ? "" : HotKey.Parse(ExactKey).Stored,
+            ExactKey = !DetailedPanelsAvailable ? settings.ExactKey : exactOff ? "" : HotKey.Parse(ExactKey).Stored,
             GameConfigFile = standardPlace ? "" : config,
         };
-        next = Switches.Aggregate(next, (n, s) => s.Switch.Set(n, s.On));
+        next = Switches.Where(s => DetailedPanelsAvailable || s.Switch != AutoSwitch.Rumours).Aggregate(next, (n, s) => s.Switch.Set(n, s.On));
         // The settings file cannot be written: nothing counts, and the reason is named. What is
         // saved along with the settings and fails (the rumour ratings) does not undo them: they
         // are on the disk and are applied, and the status line names what was not saved.

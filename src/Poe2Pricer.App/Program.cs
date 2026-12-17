@@ -28,6 +28,11 @@ public static class Program
     // Only one instance: a second start brings the running one's window to the front and
     // quits; two instances would both take the key and draw two overlays.
     private const string InstanceName = "poe2pricer.single-instance";
+#if KOREAN_ONLY
+    private const string ShowRequestName = InstanceName + ".ko-only.show";
+#else
+    private const string ShowRequestName = InstanceName + ".show";
+#endif
 
     [STAThread]
     public static int Main(string[] args)
@@ -37,7 +42,9 @@ public static class Program
         // that starts the program with Windows goes too. A version downloaded but not installed
         // (the click's restart failed, the process was ended) is not installed at the next start
         // by itself: nothing is installed without a click (review before 1.2.0).
+#if !KOREAN_ONLY
         Velopack.VelopackApp.Build().SetAutoApplyOnStartup(false).OnBeforeUninstallFastCallback(_ => Autostart.Windows().Apply(false, "")).Run();
+#endif
         Mutex? single = null;
         EventWaitHandle? showRequest = null;
         if (args.Length == 0)
@@ -45,12 +52,22 @@ public static class Program
             single = new Mutex(true, InstanceName, out bool first);
             if (!first)
             {
-                FileLog.Write("Started again: the running one is asked to show its window");
-                if (EventWaitHandle.TryOpenExisting(InstanceName + ".show", out var other))
-                    other.Set();
+                if (EventWaitHandle.TryOpenExisting(ShowRequestName, out var other))
+                {
+                    using (other)
+                        other.Set();
+                    FileLog.Write("Started again: the running one is asked to show its window");
+                    return 0;
+                }
+#if KOREAN_ONLY
+                FileLog.Write("Start refused: a separate edition already holds the overlay mutex");
+                MessageBox.Show("기존 poe2pricer가 이미 실행 중입니다. 기존 앱을 종료한 뒤 한국어 전용판을 다시 실행해 주세요.", "poe2pricer 한국어 전용", MessageBoxButton.OK, MessageBoxImage.Information);
+                return 1;
+#else
                 return 0;
+#endif
             }
-            showRequest = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".show");
+            showRequest = new EventWaitHandle(false, EventResetMode.AutoReset, ShowRequestName);
             // Which copy runs (several may lie around: the unpacked one, a built one), to
             // read the run from the log, and when it ended.
             // The log's lines carry the time only; the date here tells which day they belong to.
@@ -92,6 +109,7 @@ public static class Program
         // Before anything saves: no settings file yet means the first start.
         bool firstStart = !Settings.Stored;
         var settings = Poe2Pricer.Ui.HotKey.Usable(Settings.Load(out var settingsProblem), out var replacedKeys);
+        settings = settings with { Language = settings.UiLanguage(Environment.GetEnvironmentVariable(Texts.UiDefaultVariable)) };
         Texts.Language = settings.Language;
         // The notice before the first start, before anything else runs or installs: what the
         // program does and does not do, and that GGG approves no tool. "Run" is remembered in
@@ -112,9 +130,15 @@ public static class Program
                 FileLog.Write($"Notice: not remembered ({e.Message})");
             }
         }
-        if (args.Length == 0 && !TextRecognition.Ensure())
+        var gameConfig = new GameConfig(settings.GameConfigFile, Environment.GetEnvironmentVariable(GameLanguage.OverrideVariable));
+#if !KOREAN_ONLY
+        if (args.Length == 0 && gameConfig.Language != GameLanguage.Korean && !TextRecognition.Ensure())
             return 1;
+#endif
         var ui =Path.Combine(AppContext.BaseDirectory, "data", "ui");
+#if KOREAN_ONLY
+        RumourShapes? rumourShapes = null;
+#else
         var rumourShapes = RumourShapes.Load(Path.Combine(Settings.Folder, "rumour-lines.json"));
         // Every rumour text of the game (built in, RumourTexts) in the game's hand: lines are
         // named by their picture from the start. The English lines come as pictures shipped with
@@ -133,6 +157,7 @@ public static class Program
                 FileLog.Write("Error: " + e.Message);
             }
         });
+#endif
         using var pipeline = new Pipeline(settings.DataPath, ui, rumourShapes: rumourShapes);
         var catalog = pipeline.Recognizer.Catalog.Items.ToDictionary(i => i.Id);
         ImageSource? Orb(string id) =>
@@ -144,6 +169,7 @@ public static class Program
             if (Environment.GetEnvironmentVariable("POE2PRICER_LANGUAGE") is { Length: > 0 } shown)
                 Texts.Language = shown;
             var shownModel = new MainViewModel(settings, ["Forbidden Rites", "Runes of Aldur", "Standard"], RumourBook.LoadCached(), runes: pipeline.Runes);
+            shownModel.GameLanguage = gameConfig.Language;
             // POE2PRICER_WARNINGS: the window with two lasting warnings (how the lines look).
             if (Environment.GetEnvironmentVariable("POE2PRICER_WARNINGS") is { Length: > 0 })
             {
@@ -166,7 +192,7 @@ public static class Program
             }
             // POE2PRICER_PRICE: the profile prices of the Waystones and Tablets tabs asked on the
             // trade site before the picture is taken (pictures for the guide).
-            if (Environment.GetEnvironmentVariable("POE2PRICER_PRICE") is { Length: > 0 })
+            if (shownModel.DetailedPanelsAvailable && Environment.GetEnvironmentVariable("POE2PRICER_PRICE") is { Length: > 0 })
                 PriceProfiles(shownModel, settings, Orb);
             int tab = Environment.GetEnvironmentVariable("POE2PRICER_TAB") is { } wanted ? int.Parse(wanted) : 0;
             // POE2PRICER_ROOM: the height of the screen's work area (a low screen, where the tab rolls).
@@ -181,9 +207,9 @@ public static class Program
         var iconPath = Path.Combine(AppContext.BaseDirectory, "poe2pricer.ico");
         // The settings as they were last saved, for what asks them at the moment (the overlay's
         // timing, which listings count at the trade site).
+        bool DetailedPanelsAvailable() => GameLanguage.SupportsDetailedPanels(gameConfig.Language);
         var savedSettings = settings;
         var overlay = Overlays.Create(Orb("Divine_Orb"), Orb("Exalted_Orb"), Orb("Chaos_Orb"), () => savedSettings.ExtendedDiagnostics);
-        var gameConfig = new GameConfig(settings.GameConfigFile);
         using var screen = new WindowsGameScreen(gameConfig);
         using var prices = new NinjaPrices(settings);
         var rumourBook = RumourBook.LoadCached();
@@ -203,10 +229,12 @@ public static class Program
         // A rumour panel read before the lines were drawn has lines without a name, and on a
         // client that is not English nothing else names them: they are looked at again once
         // the drawing is done (it takes a few seconds).
+#if !KOREAN_ONLY
         _ = drawing.ContinueWith(_ => engine.RumoursChanged(), TaskScheduler.Default);
+#endif
         // The player's own rune classes (runes-own.json beside the settings).
         pipeline.Runes.UseOwn(Settings.Folder, FileLog.Write);
-        var model = new MainViewModel(settings, [], rumourBook, runes: pipeline.Runes);
+        var model = new MainViewModel(settings, [], rumourBook, runes: pipeline.Runes) { GameLanguage = gameConfig.Language };
         // The game's version (Client.txt): logged, and a line of the window while its number is
         // not the one this release was tested with (AppInfo.TestedGameVersion; a hotfix letter
         // does not count) — a game update can change the windows the program reads. Closable;
@@ -269,7 +297,9 @@ public static class Program
             string unit = quote.UnitIn(model.Settings.PriceUnit);
             return (quote.TextIn(model.Settings.PriceUnit).Replace(" " + unit, ""), unit, price.Listings);
         }
-        model.Waystones.PriceLookup = profile => ProfilePrice(trade.ForProfileAsync(profile, prices.Ready?.League ?? ""), "Waystone");
+        model.Waystones.PriceLookup = profile => DetailedPanelsAvailable()
+            ? ProfilePrice(trade.ForProfileAsync(profile, prices.Ready?.League ?? ""), "Waystone")
+            : Task.FromResult<(string Price, string Unit, int Listings)?>(null);
         model.Waystones.PricesReady = () => prices.Ready is not null;
         model.Waystones.Log = FileLog.Write;
         model.Waystones.Dispatch = run => app.Dispatcher.BeginInvoke(run);
@@ -277,7 +307,9 @@ public static class Program
         // The profiles saved on their own: the overlay judges and prices tooltips by them from now on.
         model.Waystones.Saved += _ => engine.Apply(Core.Settings.Load());
         // The Tablets tab the same way, with the kind's profile.
-        model.Tablets.PriceLookup = profile => ProfilePrice(trade.ForProfileAsync(profile, prices.Ready?.League ?? ""), "Tablet");
+        model.Tablets.PriceLookup = profile => DetailedPanelsAvailable()
+            ? ProfilePrice(trade.ForProfileAsync(profile, prices.Ready?.League ?? ""), "Tablet")
+            : Task.FromResult<(string Price, string Unit, int Listings)?>(null);
         model.Tablets.PricesReady = () => prices.Ready is not null;
         model.Tablets.Log = FileLog.Write;
         model.Tablets.Dispatch = run => app.Dispatcher.BeginInvoke(run);
@@ -385,8 +417,8 @@ public static class Program
             keys.Clear();
             keys.Bind(s.ToggleKey, engine.Toggle);
             keys.Bind(s.DiagnoseKey, () => engine.Diagnose(diagnosticsFolder));
-            if (s.ExactKey.Length > 0)
-                keys.Bind(s.ExactKey, engine.Exact);
+            if (s.ExactKey.Length > 0 && DetailedPanelsAvailable())
+                keys.Bind(s.ExactKey, () => { if (DetailedPanelsAvailable()) engine.Exact(); });
         }
         Bind(settings);
         // "Mit Windows starten": the entry follows the setting — now, where an entry naming
@@ -411,6 +443,7 @@ public static class Program
         // installed copy downloads and installs it on a click, which starts the program again;
         // nothing is fetched without that click. An unpacked copy is only told, with the page. A
         // failed request is only logged: the program does not depend on github.com.
+#if !KOREAN_ONLY
         var updates = new Updates();
         bool updatesChecked = false;
         bool installing = false;
@@ -501,6 +534,7 @@ public static class Program
         }
         if (settings.CheckForUpdates)
             CheckUpdates();
+#endif
         model.Settings.Saved += s =>
         {
             Texts.Language = s.Language;
@@ -509,8 +543,10 @@ public static class Program
             ApplyCapture(s);
             Bind(s);
             Autostarted(s);
+#if !KOREAN_ONLY
             if (s.CheckForUpdates && !updatesChecked)
                 CheckUpdates();
+#endif
             if (prices.Apply(s))
             {
                 Status(Texts.Get("LoadingPrices"));
@@ -562,6 +598,8 @@ public static class Program
         void LoadRumours(bool asked) =>
             _ = Task.Run(async () =>
             {
+                if (!DetailedPanelsAvailable())
+                    return;
                 bool loaded = false;
                 try
                 {
@@ -573,10 +611,12 @@ public static class Program
                 {
                     FileLog.Write("Error (community data): " + e);
                 }
+                if (!DetailedPanelsAvailable())
+                    return;
                 if (loaded)
                 {
                     // The rows belong to the window's thread; waits until they are built.
-                    app.Dispatcher.Invoke(() => model.Rumours.Show(rumourBook));
+                    app.Dispatcher.Invoke(() => { if (DetailedPanelsAvailable()) model.Rumours.Show(rumourBook); });
                     engine.RumoursChanged();
                 }
                 if (asked && loaded)
@@ -584,8 +624,21 @@ public static class Program
                 else if (asked)
                     Failed(Texts.Get("CommunityDataNotLoaded"));
             });
-        model.Rumours.Reload += () => { Status(Texts.Get("LoadingCommunityData")); LoadRumours(asked: true); };
-        LoadRumours(asked: false);
+        model.Rumours.Reload += () =>
+        {
+            if (!DetailedPanelsAvailable())
+                return;
+            Status(Texts.Get("LoadingCommunityData"));
+            LoadRumours(asked: true);
+        };
+        bool rumourStartupRequested = false;
+        void StartRumoursIfAvailable()
+        {
+            if (rumourStartupRequested || !DetailedPanelsAvailable())
+                return;
+            rumourStartupRequested = true;
+            LoadRumours(asked: false);
+        }
         // What is saved is applied already (Saved above); the settings file is not read anew
         // here.
         model.Settings.ReloadPrices += () =>
@@ -607,7 +660,7 @@ public static class Program
             Warn(told);
             model.Warn(cause, told);
         }
-        if (rumourBook.Problem is { } problem)
+        if (model.DetailedPanelsAvailable && rumourBook.Problem is { } problem)
             Lasting(MainViewModel.RatingsCause, problem);
         if (settingsProblem is not null)
             Lasting(MainViewModel.SettingsCause, settingsProblem);
@@ -632,28 +685,49 @@ public static class Program
         // language is switched.
         bool toldNotFound = false;
         string toldLanguage = GameLanguage.English;
+        var ocrAvailable = new Dictionary<string, bool>();
         void CheckGameConfig()
         {
             // One reading of the file for all of it: the game may rewrite it between two.
             var (found, client) = gameConfig.FoundAndClientLanguage;
             string language = GameLanguage.Known(client);
-            // The search texts in the words of the client (it may have been switched since).
-            model.Waystones.GameLanguage = model.Tablets.GameLanguage = language;
+            // Keep the window and its hotkeys in step with the game's own language.
+            bool wasAvailable = model.DetailedPanelsAvailable;
+            model.GameLanguage = language;
+            if (wasAvailable != model.DetailedPanelsAvailable)
+                Bind(savedSettings);
+            StartRumoursIfAvailable();
             bool missing = !found;
             if (missing && !toldNotFound)
                 Warn(new("GameSettingsNotFound", gameConfig.File));
             toldNotFound = missing;
             model.Warn("gameconfig", missing ? new("GameSettingsNotFound", gameConfig.File) : null);
-            bool supported = language == client;
+            bool supported = GameLanguage.Recognized(client) is not null;
+            string tag = GameLanguage.OcrTag(language);
+            if (!ocrAvailable.TryGetValue(tag, out bool readable))
+                ocrAvailable[tag] = readable = TitleReader.Available(tag);
+            model.Warn("gameocr", !readable ? new("GameOcrMissing", tag) : null);
             if (!supported && client != toldLanguage)
                 Warn(new("GameLanguageNotRead", client));
             toldLanguage = client;
             model.Warn("gamelanguage", supported ? null : new("GameLanguageNotRead", client));
         }
         CheckGameConfig();
-        model.Settings.Saved += _ => CheckGameConfig();
-        model.Settings.Saved += s => savedSettings = s;
+        model.Settings.Saved += s =>
+        {
+            savedSettings = s;
+            CheckGameConfig();
+        };
         engine.Draw += _ => app.Dispatcher.BeginInvoke(CheckGameConfig);
+        // The window still reacts if changing the game language produces no overlay Draw.
+        var languageWatch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        languageWatch.Tick += (_, _) =>
+        {
+            if (gameConfig.Language != model.GameLanguage)
+                CheckGameConfig();
+        };
+        languageWatch.Start();
+        app.Exit += (_, _) => languageWatch.Stop();
         if (gameConfig.Found)
             FileLog.Write($"Game settings: {gameConfig.File}, language {gameConfig.ClientLanguage}{(gameConfig.LanguageSupported ? "" : " (not read, English assumed)")}, UI Text Size {gameConfig.TextSize}, Popup Size {gameConfig.PopupSize.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}");
         // A larger UI Text Size is not supported: said at the start, and whenever another
@@ -759,7 +833,7 @@ public static class Program
         pipeline.Icons.EnsureAsync(book.Images.Select(p => (p.Key, p.Value.Path))).GetAwaiter().GetResult();
         // The client's language and UI Text Size when the picture was taken, as the test world
         // takes them from testdata/languages.json and textsizes.json.
-        string gameLanguage = Environment.GetEnvironmentVariable("POE2PRICER_GAME_LANGUAGE") is { Length: > 0 } lang ? lang : GameLanguage.English;
+        string gameLanguage = GameLanguage.Known(Environment.GetEnvironmentVariable(GameLanguage.OverrideVariable));
         string textSize = Environment.GetEnvironmentVariable("POE2PRICER_GAME_TEXTSIZE") is { Length: > 0 } size ? size : GameConfig.StandardTextSize;
         double popup = Environment.GetEnvironmentVariable("POE2PRICER_GAME_POPUP") is { Length: > 0 } scale ? double.Parse(scale, System.Globalization.CultureInfo.InvariantCulture) : GameConfig.StandardPopup;
         using var shot = GameCapture.Stored(frame, popup: popup, language: gameLanguage, textSize: textSize);

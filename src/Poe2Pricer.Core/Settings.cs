@@ -105,6 +105,21 @@ public sealed record Settings
     // log and diagnostics are English whatever stands here.
     public string Language { get; init; } = Texts.Default;
 
+    // Old installations used "en" for both the default and a manual selection. The Korean
+    // launcher treats that legacy English value as an unset default. Language choices
+    // made in the current UI, and saved non-English values, always take precedence.
+    public bool LanguageSelected { get; init; }
+
+    public string UiLanguage(string? launchDefault) =>
+        GameLanguage.IsKoreanOnly ? Texts.Default :
+        LanguageSelected && Texts.Languages.Contains(Language)
+            ? Language
+            : Language != Texts.Default && Texts.Languages.Contains(Language)
+                ? Language
+                : launchDefault is not null && Texts.Languages.Contains(launchDefault)
+                    ? launchDefault
+                    : Texts.Default;
+
     // The game's own settings file (GameConfig), read for the popup size; empty: where the
     // game keeps it, in the documents folder. Not everyone has it there.
     public string GameConfigFile { get; init; } = "";

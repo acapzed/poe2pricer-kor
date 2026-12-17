@@ -31,25 +31,19 @@ public sealed record OcrLine(string Text, IReadOnlyList<OcrWord> Words)
 // lines are returned and matched against the catalog.
 public sealed class TitleReader
 {
-    private readonly OcrEngine engine;
+    private readonly Dictionary<string, OcrEngine?> engines = [];
 
     // Windows' recognizer takes one picture at a time ("Another RecognizeAsync operation is
     // already running!"): a diagnosis reading every window while a follow runs would collide.
     private readonly SemaphoreSlim one = new(1, 1);
 
     // Windows has the text recognition of this language installed.
-    public static bool Available(string language) => OcrEngine.IsLanguageSupported(new Language(language));
+    public static bool Available(string language) => OcrEngine.IsLanguageSupported(new Language(GameLanguage.IsKoreanOnly ? GameLanguage.OcrTag(language) : language));
 
-    public TitleReader(string language = "en-US")
-    {
-        engine =
-            OcrEngine.TryCreateFromLanguage(new Language(language))
-            ?? throw Texts.Failure(m => new InvalidOperationException(m), "OcrMissing", language, string.Join(", ", OcrEngine.AvailableRecognizerLanguages.Select(l => l.LanguageTag)));
-    }
 
     // popup: the size the game draws its popups at (GameConfig.PopupSize); the title bar grows
     // with it, and the titles read right at every popup size.
-    public async Task<string[]> ReadAsync(Mat bgr, Occluder tooltip, double popup = GameConfig.StandardPopup)
+    public async Task<string[]> ReadAsync(Mat bgr, Occluder tooltip, double popup = GameConfig.StandardPopup, string language = GameLanguage.Default)
     {
         if (!tooltip.Kind.StartsWith("tooltip-"))
             return [];
@@ -64,14 +58,14 @@ public sealed class TitleReader
         using var crop = new Mat(bgr, area);
         using var large = new Mat();
         Cv2.Resize(crop, large, new Size(), Tune.Enlarge, Tune.Enlarge, InterpolationFlags.Cubic);
-        return await RecognizeAsync(large);
+        return (await TextAsync(large, language))?.Lines.Select(l => l.Text).ToArray() ?? [];
     }
 
     // Any screen region, enlarged 2× before OCR; returns lines with their vertical centre and
     // where they begin and end (screen coordinates). prep: how the picture is prepared.
-    public async Task<(string Text, double CenterY, double Left, double Right)[]> ReadRegionAsync(Mat bgr, Rect region, double scale = 2, TextPrep prep = TextPrep.Plain)
+    public async Task<(string Text, double CenterY, double Left, double Right)[]> ReadRegionAsync(Mat bgr, Rect region, double scale = 2, TextPrep prep = TextPrep.Plain, string language = GameLanguage.Default)
     {
-        var (area, result) = await RecognizeRegionAsync(bgr, region, scale, prep);
+        var (area, result) = await RecognizeRegionAsync(bgr, region, scale, prep, language);
         if (result is null)
             return [];
         return result
@@ -88,9 +82,9 @@ public sealed class TitleReader
 
     // The same, with each word's box (picture pixels): where a line's number must lie
     // (NumberGlyphs.Gap).
-    public async Task<OcrLine[]> ReadLinesAsync(Mat bgr, Rect region, double scale = 2, TextPrep prep = TextPrep.Plain)
+    public async Task<OcrLine[]> ReadLinesAsync(Mat bgr, Rect region, double scale = 2, TextPrep prep = TextPrep.Plain, string language = GameLanguage.Default)
     {
-        var (area, result) = await RecognizeRegionAsync(bgr, region, scale, prep);
+        var (area, result) = await RecognizeRegionAsync(bgr, region, scale, prep, language);
         if (result is null)
             return [];
         return result.Lines
@@ -104,7 +98,7 @@ public sealed class TitleReader
             .ToArray();
     }
 
-    private async Task<(Rect Area, OcrResult? Result)> RecognizeRegionAsync(Mat bgr, Rect region, double scale, TextPrep prep)
+    private async Task<(Rect Area, OcrResult? Result)> RecognizeRegionAsync(Mat bgr, Rect region, double scale, TextPrep prep, string language)
     {
         // What of the region lies in the picture; the lines are placed from there, so that a
         // region cut at the left or upper edge places its lines right. A region outside the
@@ -128,7 +122,7 @@ public sealed class TitleReader
             Cv2.Threshold(gray, gray, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
             Cv2.CvtColor(gray, large, ColorConversionCodes.GRAY2BGR);
         }
-        return (area, await TextAsync(large));
+        return (area, await TextAsync(large, language));
     }
 
     // Only the pixels brighter than anything behind a tooltip (Tune.Undimmed), in their
@@ -155,11 +149,19 @@ public sealed class TitleReader
         return kept;
     }
 
-    private async Task<string[]> RecognizeAsync(Mat image) => (await TextAsync(image)).Lines.Select(l => l.Text).ToArray();
-
     // The picture as Windows' text recognition takes it: by way of a PNG in memory.
-    private async Task<OcrResult> TextAsync(Mat image)
+    private async Task<OcrResult?> TextAsync(Mat image, string language)
     {
+        string tag = GameLanguage.OcrTag(language);
+        OcrEngine? engine;
+        lock (engines)
+        {
+            if (!engines.TryGetValue(tag, out engine))
+                engines[tag] = engine = OcrEngine.TryCreateFromLanguage(new Language(tag));
+        }
+        // Do not try to recognize Hangul with an English OCR engine, or vice versa.
+        if (engine is null)
+            return null;
         Cv2.ImEncode(".png", image, out byte[] bytes);
         using var stream = new InMemoryRandomAccessStream();
         using (var writer = new DataWriter(stream))
@@ -188,8 +190,22 @@ public sealed class TitleReader
     // given candidates when the symbol already narrowed it down (e.g. a greyed-out omen
     // group). Only close matches count: a rare's own name ("Blight Tread") lies 6 edits
     // from the nearest catalog name.
-    public static (CatalogItem Item, int Distance)? Match(IEnumerable<string> lines, IEnumerable<CatalogItem> candidates, string language = GameLanguage.English)
+    public static (CatalogItem Item, int Distance)? Match(IEnumerable<string> lines, IEnumerable<CatalogItem> candidates, string language = GameLanguage.Default)
     {
+#if KOREAN_ONLY
+        language = GameLanguage.Korean;
+#else
+        if (language == GameLanguage.Korean)
+#endif
+        {
+            var koreanKeys = lines.Select(GameNames.KoreanKey).Where(k => k.Length > 0).ToHashSet();
+            var koreanMatches = candidates.Where(c =>
+                (GameNames.Of(language).GetValueOrDefault(c.NameEn) ?? c.NameKo) is { } shown
+                && !string.IsNullOrWhiteSpace(shown) && koreanKeys.Contains(GameNames.KoreanKey(shown))).Take(2).ToArray();
+            return koreanMatches.Length == 1 ? (koreanMatches[0], 0) : null;
+        }
+
+#if !KOREAN_ONLY
         var keys = lines.Select(Key).Where(k => k.Length >= Tune.MinimumKeyLength).ToArray();
         if (keys.Length == 0)
             return null;
@@ -200,6 +216,7 @@ public sealed class TitleReader
         return best.Item is not null && best.Distance <= Math.Max(1, best.Name.Length / Tune.DistancePerLength)
             ? (best.Item, best.Distance)
             : null;
+#endif
     }
 
     public static string Key(string s) => new(s.ToLowerInvariant().Where(char.IsLetter).ToArray());

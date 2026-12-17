@@ -26,9 +26,10 @@ public sealed class GameConfig
 
     private readonly Lock gate = new();
     private string file;
+    private readonly string? languageOverride;
     private DateTime? stamp;
     private double popup = StandardPopup;
-    private string language = GameLanguage.English;
+    private string language = GameLanguage.Default;
     private string clientLanguage = GameLanguage.English;
     private string textSize = StandardTextSize;
     private bool looked;
@@ -39,7 +40,11 @@ public sealed class GameConfig
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "Path of Exile 2", "poe2_production_Config.ini");
 
     // file: where the user says the file lies (Settings.GameConfigFile); empty: the standard place.
-    public GameConfig(string? file = null) => this.file = Resolve(file);
+    public GameConfig(string? file = null, string? languageOverride = null)
+    {
+        this.file = Resolve(file);
+        this.languageOverride = GameLanguage.IsKoreanOnly ? GameLanguage.Korean : GameLanguage.Recognized(languageOverride);
+    }
 
     private static string Resolve(string? file) => string.IsNullOrWhiteSpace(file) ? StandardFile : file;
 
@@ -104,7 +109,7 @@ public sealed class GameConfig
             lock (gate)
             {
                 Look();
-                return language;
+                return languageOverride ?? language;
             }
         }
     }
@@ -119,7 +124,7 @@ public sealed class GameConfig
             lock (gate)
             {
                 Look();
-                return clientLanguage;
+                return languageOverride ?? clientLanguage;
             }
         }
     }
@@ -133,7 +138,7 @@ public sealed class GameConfig
             lock (gate)
             {
                 Look();
-                return (stamp is not null, clientLanguage);
+                return (stamp is not null, languageOverride ?? clientLanguage);
             }
         }
     }
@@ -141,7 +146,7 @@ public sealed class GameConfig
     // The program reads the game in this language (GameLanguage: English and German). In any
     // other, nothing is recognised: the tooltips are not read and the stash search text is in
     // the wrong words — said in the window, not swallowed (23.10.2026, a Russian client).
-    public bool LanguageSupported => GameLanguage.Known(ClientLanguage) == ClientLanguage;
+    public bool LanguageSupported => GameLanguage.Recognized(ClientLanguage) is not null;
 
     // UI Text Size (Options → UI; "medium", "large", "extra_large"): the size of the stack
     // numbers and tier marks on items and of the lettering in dialogs. The program is measured
@@ -191,7 +196,7 @@ public sealed class GameConfig
         looked = true;
         if (now is null)
         {
-            (stamp, popup, language, clientLanguage, textSize) = (null, StandardPopup, GameLanguage.English, GameLanguage.English, StandardTextSize);
+            (stamp, popup, language, clientLanguage, textSize) = (null, StandardPopup, GameLanguage.Default, GameLanguage.English, StandardTextSize);
             return;
         }
         try

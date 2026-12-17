@@ -37,6 +37,11 @@ public sealed class StashGameWindow(Pipeline pipeline, TooltipGameWindow? toolti
     // one looked for on the same frame.
     private async Task<TooltipGameWindow.Open?> TooltipAsync(GameCapture.Frame frame, LookContext context, TooltipGameWindow.Open? shown)
     {
+        if (!GameLanguage.SupportsDetailedPanels(frame.Language))
+        {
+            shown?.Drop();
+            return null;
+        }
         if (Tooltips is null)
             return null;
         if (shown is not null && await shown.FollowAsync(frame, context) is TooltipGameWindow.Open followed)
@@ -126,6 +131,16 @@ public sealed class StashGameWindow(Pipeline pipeline, TooltipGameWindow? toolti
         // gave the window up after 200 ms and lost the labels). The ground is drawn only while
         // the stash is open, so there is no limit: the window closes when neither a tab nor
         // the ground is in view.
+        public Glance Glance(GameCapture.Frame frame, PriceBook? ready, LookContext context)
+        {
+            if (Tooltip is not null && !GameLanguage.SupportsDetailedPanels(frame.Language))
+            {
+                Tooltip.Drop();
+                return new Glance.Relabel(this with { Tooltip = null });
+            }
+            return Glance(frame.Image, ready, context);
+        }
+
         public Glance Glance(Mat frame, PriceBook? ready, LookContext context)
         {
             var tab = TabGlance(frame, context);
@@ -211,7 +226,10 @@ public sealed class StashGameWindow(Pipeline pipeline, TooltipGameWindow? toolti
             int present = named.Count(s => s.Present);
             // The tooltip's picture: its price label joins the slot labels; its status stands
             // in the strip while it is shown (the item under the mouse is what is looked at).
-            var tooltip = Tooltip is null ? null : await Tooltip.LabelAsync(frame, prices, context);
+            bool allowTooltip = GameLanguage.SupportsDetailedPanels(frame.Language);
+            if (!allowTooltip)
+                Tooltip?.Drop();
+            var tooltip = Tooltip is null || !allowTooltip ? null : await Tooltip.LabelAsync(frame, prices, context);
             string status = labels.All(l => l.Text is null) && present > 0 && settings.FloorValue > 0
                 ? Texts.Count("StashAllBelowThreshold", present, settings.FloorValue, settings.FloorUnit, Tab.Kind)
                 : Texts.Get("StashStatus", Tab.Kind, Texts.Count("Items", present), Texts.Count("Prices", labels.Count(l => l.Text is not null)), book.League);
